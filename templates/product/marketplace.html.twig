@@ -1,0 +1,728 @@
+{# templates/product/marketplace.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}MyFantasy - Marketplace{% endblock %}
+
+{% block body %}
+    <!-- Marketplace Hero -->
+    <section class="marketplace-hero">
+        <div class="container">
+            <div class="hero-content text-center">
+                <h1 class="fairy-title mb-3">MYFANTASY MARKETPLACE</h1>
+                <p class="hero-subtitle">
+                    Discover and purchase magical artworks from our talented fantasy artists. 
+                    Each piece is a portal to another realm.
+                </p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Filter -->
+    <section class="categories-section">
+        <div class="container">
+            <div class="categories-filter">
+                {% for category in marketplace.categories %}
+                <button class="category-btn {% if loop.first %}active{% endif %}" data-category="{{ category|lower|replace({' ': ''}) }}">
+                    {{ category|upper }}
+                </button>
+                {% endfor %}
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section class="products-grid-section">
+        <div class="container">
+            <div class="products-header">
+                <h2 class="fairy-title mb-2">Featured Artworks</h2>
+                <p class="section-subtitle">Magical creations available for purchase</p>
+            </div>
+            
+            <div class="products-grid">
+                {% for product in marketplace.featuredProducts %}
+                <div class="product-card" data-category="{{ product.category|lower }}">
+                    <div class="product-image">
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80" 
+                             alt="{{ product.title }}">
+                        <div class="product-overlay">
+                            <a href="{{ path('product_single', {id: product.id}) }}" class="view-product-btn">
+                                <i class="fas fa-eye"></i> View Details
+                            </a>
+                        </div>
+                        <div class="product-badges">
+                            {% if product.isLimited is defined and product.isLimited %}
+                                <span class="badge limited"><i class="fas fa-hourglass-half"></i> Limited</span>
+                            {% endif %}
+                            {% if product.isBestSeller is defined and product.isBestSeller %}
+                                <span class="badge bestseller"><i class="fas fa-crown"></i> Best Seller</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <h3 class="product-title">{{ product.title }}</h3>
+                        <p class="product-artist">
+                            <i class="fas fa-palette"></i> {{ product.artist }}
+                        </p>
+                        <div class="product-price">
+                            <span class="price">${{ product.price|number_format(2) }} CAD</span>
+                            {% if product.originalPrice is defined and product.originalPrice %}
+                                <span class="original-price">${{ product.originalPrice|number_format(2) }} CAD</span>
+                            {% endif %}
+                        </div>
+                        <div class="product-actions">
+                            <button class="add-to-cart-btn" {{ app.request.get('_route') == 'cart' ? 'menu-active' : '' }}"">
+                             <a href="{{ path('cart') }}">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                                </a>
+                            </button>
+                            <button class="wishlist-btn" onclick="addToWishlist({{ product.id }})">
+                                <i class="far fa-heart"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Load More Button -->
+            <div class="text-center mt-4">
+                <button class="primary-btn" onclick="loadMoreProducts()">
+                    <i class="fas fa-sparkles"></i> Load More Products
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Promotional Banner -->
+    <section class="promo-banner mt-5">
+        <div class="container">
+            <div class="promo-content fairy-card text-center">
+                <h2 class="fairy-title mb-3">
+                    <i class="fas fa-gift"></i> Special Offer
+                </h2>
+                <p class="promo-text">
+                    Free worldwide shipping on all orders over $100 CAD! 
+                    Use code: <strong>MYFANTASY10</strong> for 10% off your first purchase.
+                </p>
+                <a href="{{ path('product') }}" class="primary-btn">
+                    <i class="fas fa-shopping-bag"></i> Shop Now
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        /* Marketplace Styles */
+        .marketplace-hero {
+            padding: 40px 0;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .marketplace-hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            color: rgba(245, 241, 232, 0.9);
+            line-height: 1.5;
+        }
+
+        /* Products Grid */
+        .products-grid-section {
+            padding: 30px 0;
+        }
+
+        .products-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .products-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .section-subtitle {
+            color: rgba(245, 241, 232, 0.8);
+            font-size: 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .product-card {
+            background: rgba(255, 255, 255, 0.13);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(212, 160, 69, 0.2);
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.3);
+            border-color: var(--primary-purple);
+        }
+
+        .product-image {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.05);
+        }
+
+        .product-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(12, 5, 32, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .product-card:hover .product-overlay {
+            opacity: 1;
+        }
+
+        .view-product-btn {
+            padding: 10px 20px;
+            background: var(--primary-gold);
+            color: var(--accent-dark);
+            border-radius: 20px;
+            text-decoration: none;
+            font-family: 'Cinzel', serif;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .view-product-btn:hover {
+            background: var(--accent-light);
+            transform: scale(1.1);
+        }
+
+        .product-badges {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .badge {
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.limited {
+            background: linear-gradient(45deg, var(--accent-purple), var(--primary-purple));
+            color: white;
+        }
+
+        .badge.bestseller {
+            background: linear-gradient(45deg, var(--primary-gold), var(--primary-brown));
+            color: white;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .product-title {
+            color: var(--primary-gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
+        .product-artist {
+            color: var(--primary-purple);
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+
+        .product-price {
+            margin-bottom: 15px;
+        }
+
+        .price {
+            font-size: 1.3rem;
+            font-weight: bold;
+            color: var(--primary-gold);
+            display: block;
+        }
+
+        .original-price {
+            font-size: 0.9rem;
+            color: rgba(245, 241, 232, 0.5);
+            text-decoration: line-through;
+            margin-left: 8px;
+        }
+
+        .product-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .add-to-cart-btn {
+            flex: 1;
+            padding: 10px 15px;
+            background: rgba(212, 160, 69, 0.8);
+            color: white;
+            border: none;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            font-family: 'Cinzel', serif;
+            font-weight: 500;
+        }
+
+        .add-to-cart-btn:hover {
+            background: var(--primary-gold);
+            transform: translateY(-2px);
+        }
+
+        .wishlist-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: rgba(149, 84, 148, 0.8);
+            color: white;
+            border: none;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .wishlist-btn:hover {
+            background: var(--accent-purple);
+            transform: scale(1.1);
+        }
+
+        .wishlist-btn.active {
+            background: #E74C3C;
+        }
+
+        .wishlist-btn.active i {
+            color: white;
+        }
+
+        /* Promotional Banner */
+        .promo-banner {
+            padding: 40px 0;
+        }
+
+        .promo-content {
+            padding: 30px;
+            background: linear-gradient(45deg, rgba(212, 160, 69, 0.1), rgba(149, 84, 148, 0.1));
+            border: 1px solid rgba(184, 165, 243, 0.3);
+        }
+
+        .promo-content h2 {
+            font-size: 1.8rem;
+        }
+
+        .promo-text {
+            font-size: 1.1rem;
+            color: rgba(245, 241, 232, 0.9);
+            margin-bottom: 25px;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* Categories Filter */
+        .categories-section {
+            margin-bottom: 30px;
+        }
+
+        .categories-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 15px;
+            background: rgba(42, 29, 10, 0.85);
+            border-radius: 10px;
+            border: 1px solid rgba(184, 165, 243, 0.2);
+        }
+
+        .category-btn {
+            padding: 8px 18px;
+            background: rgba(184, 165, 243, 0.1);
+            color: var(--accent-light);
+            border: 1px solid rgba(184, 165, 243, 0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+        }
+
+        .category-btn:hover {
+            background: rgba(235, 175, 108, 0.4);
+            border-color: var(--primary-purple);
+            transform: translateY(-2px);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(45deg, var(--primary-gold), var(--accent-purple));
+            color: white;
+            border-color: var(--primary-gold);
+            box-shadow: 0 4px 12px rgba(184, 165, 243, 0.3);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .marketplace-hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .categories-filter {
+                padding: 12px;
+                gap: 6px;
+            }
+
+            .category-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .products-header h2 {
+                font-size: 1.7rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 20px;
+            }
+
+            .product-image {
+                height: 180px;
+            }
+
+            .promo-content {
+                padding: 20px;
+            }
+
+            .promo-content h2 {
+                font-size: 1.5rem;
+            }
+
+            .promo-text {
+                font-size: 1rem;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .marketplace-hero {
+                padding: 30px 0;
+            }
+
+            .marketplace-hero h1 {
+                font-size: 1.8rem;
+            }
+
+            .categories-filter {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .category-btn {
+                width: 80%;
+                margin-bottom: 5px;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .product-image {
+                height: 160px;
+            }
+
+            .product-title {
+                font-size: 1rem;
+            }
+
+            .product-artist {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+
+    <script>
+        // Category filtering
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active class from all buttons
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                
+                // Add active class to clicked button
+                this.classList.add('active');
+                
+                const category = this.dataset.category;
+                filterProducts(category);
+            });
+        });
+
+        function filterProducts(category) {
+            const products = document.querySelectorAll('.product-card');
+            
+            products.forEach(product => {
+                if (category === 'all') {
+                    product.style.display = 'block';
+                } else {
+                    const productCategory = product.dataset.category;
+                    if (productCategory === category) {
+                        product.style.display = 'block';
+                    } else {
+                        product.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        function addToCart(productId) {
+            const productCard = event.target.closest('.product-card');
+            const productTitle = productCard.querySelector('.product-title').textContent;
+            
+            // Create notification
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                background: rgba(26, 10, 42, 0.95);
+                border-radius: 12px;
+                border: 1px solid var(--primary-gold);
+                color: white;
+                z-index: 10000;
+                animation: slideInRight 0.3s ease;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+                max-width: 300px;
+            `;
+            
+            notification.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-check-circle" style="color: var(--primary-gold); font-size: 1.5rem;"></i>
+                    <div>
+                        <div style="font-weight: bold; margin-bottom: 5px;">Added to Cart!</div>
+                        <div style="font-size: 0.9rem; opacity: 0.9;">"${productTitle}"</div>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            }, 3000);
+            
+            // Update button
+            const cartBtn = event.target;
+            const originalHTML = cartBtn.innerHTML;
+            cartBtn.innerHTML = '<i class="fas fa-check"></i> Added!';
+            cartBtn.style.background = 'linear-gradient(45deg, #5CDB95, #379683)';
+            cartBtn.disabled = true;
+            
+            setTimeout(() => {
+                cartBtn.innerHTML = originalHTML;
+                cartBtn.style.background = '';
+                cartBtn.disabled = false;
+            }, 2000);
+            
+            console.log(`Added product ${productId} to cart`);
+        }
+
+        function addToWishlist(productId) {
+            const heartBtn = event.target;
+            const productCard = heartBtn.closest('.product-card');
+            const productTitle = productCard.querySelector('.product-title').textContent;
+            
+            // Toggle active state
+            heartBtn.classList.toggle('active');
+            const heartIcon = heartBtn.querySelector('i');
+            
+            if (heartBtn.classList.contains('active')) {
+                heartIcon.classList.remove('far');
+                heartIcon.classList.add('fas');
+                
+                // Create notification
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 80px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    background: rgba(149, 84, 148, 0.95);
+                    border-radius: 12px;
+                    border: 1px solid var(--primary-purple);
+                    color: white;
+                    z-index: 10000;
+                    animation: slideInRight 0.3s ease;
+                    backdrop-filter: blur(10px);
+                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+                    max-width: 300px;
+                `;
+                
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-heart" style="font-size: 1.5rem;"></i>
+                        <div>
+                            <div style="font-weight: bold; margin-bottom: 5px;">Added to Wishlist!</div>
+                            <div style="font-size: 0.9rem; opacity: 0.9;">"${productTitle}"</div>
+                        </div>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+                
+                console.log(`Added product ${productId} to wishlist`);
+            } else {
+                heartIcon.classList.remove('fas');
+                heartIcon.classList.add('far');
+                console.log(`Removed product ${productId} from wishlist`);
+            }
+        }
+
+        function loadMoreProducts() {
+            // Create loading animation
+            const loadBtn = event.target;
+            const originalHTML = loadBtn.innerHTML;
+            loadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Loading...';
+            loadBtn.disabled = true;
+            
+            // Simulate loading
+            setTimeout(() => {
+                loadBtn.innerHTML = originalHTML;
+                loadBtn.disabled = false;
+                
+                // Show notification
+                const notification = document.createElement('div');
+                notification.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    padding: 15px 20px;
+                    background: rgba(26, 10, 42, 0.95);
+                    border-radius: 12px;
+                    border: 1px solid var(--primary-purple);
+                    color: white;
+                    z-index: 10000;
+                    animation: slideInRight 0.3s ease;
+                    backdrop-filter: blur(10px);
+                    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+                `;
+                
+                notification.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <i class="fas fa-sparkles" style="color: var(--primary-gold); font-size: 1.5rem;"></i>
+                        <div style="font-weight: bold;">More magical products coming soon!</div>
+                    </div>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideOutRight 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }, 1500);
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideInRight {
+                from {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+            
+            @keyframes slideOutRight {
+                from {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+                to {
+                    transform: translateX(100%);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Add some random animation to product cards
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,713 @@
+{# templates/product/commande.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Order Confirmation - MyFantasy Marketplace{% endblock %}
+
+{% block body %}
+<div class="confirmation-page-container">
+    <div class="container">
+        <div class="confirmation-header text-center mb-5">
+            <div class="confirmation-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+            <h1 class="fairy-title mb-3">Order Confirmed!</h1>
+            <p class="section-subtitle">
+                Thank you for your purchase. Your magical artworks are being prepared.
+            </p>
+            <div class="order-id-badge" id="orderId">
+                Loading order details...
+            </div>
+        </div>
+
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <!-- Order Summary -->
+                <div class="confirmation-card fairy-card mb-4">
+                    <h3 class="mb-4"><i class="fas fa-receipt"></i> Order Details</h3>
+                    
+                    <div class="order-timeline mb-5">
+                        <div class="timeline-step active">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <h5>Order Placed</h5>
+                                <p id="orderDate">Loading...</p>
+                            </div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <h5>Processing</h5>
+                                <p>Preparing your magical items</p>
+                            </div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <h5>Shipped</h5>
+                                <p>Estimated: 3-5 business days</p>
+                            </div>
+                        </div>
+                        <div class="timeline-step">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <h5>Delivered</h5>
+                                <p>To your magical realm</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Items -->
+                    <div class="order-items mb-5">
+                        <h4 class="mb-4">Items Ordered</h4>
+                        <div id="orderItems">
+                            <div class="text-center py-4">
+                                <i class="fas fa-spinner fa-spin fa-2x"></i>
+                                <p class="mt-3">Loading items...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Summary -->
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="info-card mb-4">
+                                <h5><i class="fas fa-user-circle"></i> Customer Details</h5>
+                                <p class="mb-1" id="customerName"><strong>Loading...</strong></p>
+                                <p class="mb-1" id="customerEmail">Loading...</p>
+                                <p class="mb-0" id="customerPhone">Loading...</p>
+                                <hr class="my-2">
+                                <h6 class="mt-3"><i class="fas fa-truck"></i> Shipping Address</h6>
+                                <p class="mb-1" id="shippingAddress">Loading...</p>
+                                <p class="mb-1" id="shippingCity">Loading...</p>
+                                <p class="mb-0"><strong>Method:</strong> <span id="shippingMethod">Loading...</span></p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="info-card mb-4">
+                                <h5><i class="fas fa-credit-card"></i> Payment Details</h5>
+                                <p class="mb-1"><strong>Method:</strong> <span id="paymentMethod">Loading...</span></p>
+                                <p class="mb-1"><strong>Card:</strong> <span id="cardDetails">Loading...</span></p>
+                                <p class="mb-0"><strong>Status:</strong> <span class="text-success">Paid</span></p>
+                                <hr class="my-2">
+                                <h6 class="mt-3"><i class="fas fa-shipping-fast"></i> Shipping Status</h6>
+                                <p class="mb-1"><strong>Processing Time:</strong> 1-2 business days</p>
+                                <p class="mb-0"><strong>Delivery:</strong> 3-5 business days</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Order Total -->
+                    <div class="order-total-card">
+                        <h5 class="mb-3">Order Summary</h5>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal</span>
+                            <span id="subtotal">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping</span>
+                            <span id="shippingCost" class="text-success">FREE</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Tax</span>
+                            <span id="tax">$0.00</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2 text-success">
+                            <span>Discount (MYFANTASY10)</span>
+                            <span id="discount">-$0.00</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between fw-bold fs-5">
+                            <span>Total</span>
+                            <span id="total">$0.00 CAD</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Next Steps -->
+                <div class="next-steps-card fairy-card">
+                    <h4 class="mb-4"><i class="fas fa-magic"></i> What Happens Next?</h4>
+                    <div class="row">
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="step-card text-center">
+                                <div class="step-icon mb-3">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <h6>Confirmation Email</h6>
+                                <p class="small">A confirmation has been sent to <span id="confirmationEmail" class="fw-bold">your email</span>.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="step-card text-center">
+                                <div class="step-icon mb-3">
+                                    <i class="fas fa-paint-brush"></i>
+                                </div>
+                                <h6>Artwork Preparation</h6>
+                                <p class="small">Our artists prepare your prints with magical care.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="step-card text-center">
+                                <div class="step-icon mb-3">
+                                    <i class="fas fa-shipping-fast"></i>
+                                </div>
+                                <h6>Shipping</h6>
+                                <p class="small">Your order will be shipped within 1-2 business days.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3 col-sm-6 mb-3">
+                            <div class="step-card text-center">
+                                <div class="step-icon mb-3">
+                                    <i class="fas fa-box-open"></i>
+                                </div>
+                                <h6>Delivery</h6>
+                                <p class="small">Track your package with the link in your email.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="confirmation-actions text-center mt-5">
+                    <a href="{{ path('product') }}" class="primary-btn me-3">
+                        <i class="fas fa-shopping-bag"></i> Continue Shopping
+                    </a>
+                    <a href="{{ path('home') }}" class="secondary-btn">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                    <div class="mt-3">
+                        <button class="btn btn-outline-primary" onclick="printReceipt()">
+                            <i class="fas fa-print"></i> Print Receipt
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    /* Gardez le même CSS que précédemment */
+    .confirmation-page-container {
+        padding: 40px 0;
+        min-height: 80vh;
+    }
+
+    .confirmation-icon {
+        font-size: 5rem;
+        color: var(--primary-gold);
+        margin-bottom: 20px;
+        animation: scaleIn 0.5s ease;
+    }
+
+    @keyframes scaleIn {
+        from {
+            transform: scale(0);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+
+    .confirmation-header h1 {
+        font-size: 2.8rem;
+        margin-bottom: 15px;
+    }
+
+    .order-id-badge {
+        display: inline-block;
+        background: rgba(212, 160, 69, 0.1);
+        color: var(--primary-gold);
+        padding: 8px 20px;
+        border-radius: 20px;
+        border: 1px solid rgba(212, 160, 69, 0.3);
+        font-family: 'Cinzel', serif;
+        font-weight: bold;
+        margin-top: 15px;
+    }
+
+    .confirmation-card, .next-steps-card {
+        background: rgba(42, 29, 10, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        border: 1px solid rgba(184, 165, 243, 0.2);
+        padding: 30px;
+    }
+
+    .confirmation-card h3 {
+        color: var(--primary-gold);
+        font-family: 'Cinzel', serif;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .order-timeline {
+        position: relative;
+        padding: 20px 0;
+    }
+
+    .order-timeline::before {
+        content: '';
+        position: absolute;
+        top: 40px;
+        left: 20px;
+        right: 20px;
+        height: 2px;
+        background: rgba(212, 160, 69, 0.2);
+        z-index: 1;
+    }
+
+    .timeline-step {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 30px;
+        position: relative;
+        z-index: 2;
+    }
+
+    .timeline-dot {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: rgba(212, 160, 69, 0.3);
+        border: 3px solid rgba(42, 29, 10, 0.2);
+        margin-right: 20px;
+        flex-shrink: 0;
+    }
+
+    .timeline-step.active .timeline-dot {
+        background: var(--primary-gold);
+        box-shadow: 0 0 0 4px rgba(212, 160, 69, 0.2);
+    }
+
+    .timeline-content {
+        flex: 1;
+    }
+
+    .timeline-content h5 {
+        color: var(--accent-light);
+        font-family: 'Cinzel', serif;
+        margin-bottom: 5px;
+    }
+
+    .timeline-content p {
+        color: rgba(245, 241, 232, 0.7);
+        font-size: 0.9rem;
+        margin-bottom: 0;
+    }
+
+    .order-item-card {
+        background: rgba(26, 10, 42, 0.3);
+        border-radius: 8px;
+        padding: 15px;
+        border: 1px solid rgba(212, 160, 69, 0.1);
+    }
+
+    .item-thumbnail {
+        width: 60px;
+        height: 60px;
+        background: rgba(212, 160, 69, 0.1);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        color: var(--primary-gold);
+    }
+
+    .order-item-card h5 {
+        color: var(--primary-gold);
+        font-family: 'Cinzel', serif;
+    }
+
+    .info-card {
+        background: rgba(26, 10, 42, 0.3);
+        border-radius: 8px;
+        padding: 20px;
+        border: 1px solid rgba(212, 160, 69, 0.1);
+        height: 100%;
+    }
+
+    .info-card h5 {
+        color: var(--primary-purple);
+        font-family: 'Cinzel', serif;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .info-card hr {
+        border-color: rgba(212, 160, 69, 0.2);
+        margin: 10px 0;
+    }
+
+    .order-total-card {
+        background: rgba(26, 10, 42, 0.3);
+        border-radius: 8px;
+        padding: 25px;
+        border: 1px solid rgba(212, 160, 69, 0.2);
+    }
+
+    .order-total-card h5 {
+        color: var(--primary-gold);
+        font-family: 'Cinzel', serif;
+    }
+
+    .order-total-card hr {
+        border-color: rgba(212, 160, 69, 0.3);
+        margin: 20px 0;
+    }
+
+    .next-steps-card h4 {
+        color: var(--primary-purple);
+        font-family: 'Cinzel', serif;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .step-card {
+        padding: 20px;
+        height: 100%;
+    }
+
+    .step-icon {
+        width: 60px;
+        height: 60px;
+        background: rgba(184, 165, 243, 0.1);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto;
+        font-size: 1.5rem;
+        color: var(--primary-purple);
+    }
+
+    .step-card h6 {
+        color: var(--accent-light);
+        font-family: 'Cinzel', serif;
+        margin-bottom: 10px;
+    }
+
+    .confirmation-actions {
+        margin-top: 40px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .confirmation-header h1 {
+            font-size: 2.2rem;
+        }
+        
+        .confirmation-icon {
+            font-size: 4rem;
+        }
+        
+        .order-timeline::before {
+            left: 10px;
+            right: 10px;
+        }
+        
+        .timeline-step {
+            flex-direction: column;
+            align-items: flex-start;
+        }
+        
+        .timeline-dot {
+            margin-bottom: 10px;
+        }
+        
+        .confirmation-actions .primary-btn,
+        .confirmation-actions .secondary-btn {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .confirmation-header h1 {
+            font-size: 1.8rem;
+        }
+        
+        .confirmation-card, .next-steps-card {
+            padding: 20px;
+        }
+        
+        .step-card {
+            margin-bottom: 20px;
+        }
+    }
+</style>
+
+<script>
+    // Load order data from localStorage/sessionStorage
+    document.addEventListener('DOMContentLoaded', function() {
+        // Try to get order data from sessionStorage first (current order)
+        let orderData = sessionStorage.getItem('currentOrder');
+        
+        // If not in sessionStorage, try localStorage (last order)
+        if (!orderData) {
+            orderData = localStorage.getItem('lastOrder');
+        }
+        
+        if (orderData) {
+            try {
+                const order = JSON.parse(orderData);
+                displayOrderDetails(order);
+                
+                // Create celebration effect
+                for (let i = 0; i < 10; i++) {
+                    setTimeout(() => {
+                        createSparkle();
+                    }, i * 100);
+                }
+                
+            } catch (error) {
+                console.error('Error parsing order data:', error);
+                showDefaultOrder();
+            }
+        } else {
+            // No order data found, show default
+            showDefaultOrder();
+        }
+    });
+    
+    function displayOrderDetails(order) {
+        // Display order ID
+        document.getElementById('orderId').textContent = `Order #${order.order.id}`;
+        
+        // Display order date
+        const orderDate = new Date(order.order.date);
+        document.getElementById('orderDate').textContent = 
+            orderDate.toLocaleDateString('en-US', { 
+                month: 'long', 
+                day: 'numeric', 
+                year: 'numeric' 
+            }) + ' - ' + 
+            orderDate.toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        
+        // Display customer details
+        document.getElementById('customerName').innerHTML = 
+            `<strong>${order.customer.firstName} ${order.customer.lastName}</strong>`;
+        document.getElementById('customerEmail').textContent = order.customer.email;
+        document.getElementById('customerPhone').textContent = order.customer.phone;
+        document.getElementById('confirmationEmail').textContent = order.customer.email;
+        
+        // Display shipping details
+        document.getElementById('shippingAddress').textContent = order.shipping.address;
+        document.getElementById('shippingCity').textContent = 
+            `${order.shipping.city}, ${order.shipping.province}`;
+        document.getElementById('shippingMethod').textContent = order.shipping.method;
+        
+        // Display payment details
+        document.getElementById('paymentMethod').textContent = order.payment.method;
+        document.getElementById('cardDetails').textContent = 
+            order.payment.method === 'Credit Card' ? 
+            `**** **** **** ${order.payment.cardLastFour}` : 'N/A';
+        
+        // Display order items
+        const orderItemsContainer = document.getElementById('orderItems');
+        orderItemsContainer.innerHTML = '';
+        
+        order.order.items.forEach(item => {
+            const itemHtml = `
+                <div class="order-item-card mb-3">
+                    <div class="row align-items-center">
+                        <div class="col-md-2">
+                            <div class="item-thumbnail">
+                                <i class="fas fa-palette"></i>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h5 class="mb-1">${item.title}</h5>
+                            <p class="text-muted mb-0">by ${item.artist}</p>
+                            <small>Quantity: ${item.quantity}</small>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <h5 class="text-primary">$${item.price.toFixed(2)}</h5>
+                        </div>
+                    </div>
+                </div>
+            `;
+            orderItemsContainer.innerHTML += itemHtml;
+        });
+        
+        // Display order summary
+        document.getElementById('subtotal').textContent = `$${order.order.summary.subtotal.toFixed(2)}`;
+        document.getElementById('shippingCost').textContent = 
+            order.order.summary.shipping === 0 ? 'FREE' : `$${order.order.summary.shipping.toFixed(2)}`;
+        document.getElementById('tax').textContent = `$${order.order.summary.tax.toFixed(2)}`;
+        document.getElementById('discount').textContent = `-$${order.order.summary.discount.toFixed(2)}`;
+        document.getElementById('total').textContent = `$${order.order.summary.total.toFixed(2)} CAD`;
+    }
+    
+    function showDefaultOrder() {
+        // Show default order if no data found
+        document.getElementById('orderId').textContent = 'Order #MF-' + 
+            new Date().getFullYear() + 
+            ('0' + (new Date().getMonth() + 1)).slice(-2) + 
+            ('0' + new Date().getDate()).slice(-2) + '-' + 
+            Math.floor(1000 + Math.random() * 9000);
+        
+        document.getElementById('orderDate').textContent = 
+            new Date().toLocaleDateString('en-US', { 
+                month: 'long', 
+                day: 'numeric', 
+                year: 'numeric' 
+            }) + ' - ' + 
+            new Date().toLocaleTimeString('en-US', { 
+                hour: '2-digit', 
+                minute: '2-digit' 
+            });
+        
+        // Display sample items
+        const orderItemsContainer = document.getElementById('orderItems');
+        orderItemsContainer.innerHTML = `
+            <div class="order-item-card mb-3">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <div class="item-thumbnail">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="mb-1">Golden Hour</h5>
+                        <p class="text-muted mb-0">by Victoria Rose Park</p>
+                        <small>Quantity: 1</small>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <h5 class="text-primary">$300.00</h5>
+                    </div>
+                </div>
+            </div>
+            <div class="order-item-card mb-3">
+                <div class="row align-items-center">
+                    <div class="col-md-2">
+                        <div class="item-thumbnail">
+                            <i class="fas fa-palette"></i>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <h5 class="mb-1">Celestial Dreams</h5>
+                        <p class="text-muted mb-0">by Orion Starweaver</p>
+                        <small>Quantity: 1</small>
+                    </div>
+                    <div class="col-md-4 text-end">
+                        <h5 class="text-primary">$350.00</h5>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Set default totals
+        document.getElementById('subtotal').textContent = '$650.00';
+        document.getElementById('shippingCost').textContent = 'FREE';
+        document.getElementById('tax').textContent = '$0.00';
+        document.getElementById('discount').textContent = '-$65.00';
+        document.getElementById('total').textContent = '$585.00 CAD';
+    }
+    
+    function createSparkle() {
+        const sparkle = document.createElement('div');
+        sparkle.style.cssText = `
+            position: fixed;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, var(--primary-gold), transparent);
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            animation: sparkleCelebration 1.5s ease-out forwards;
+        `;
+        
+        // Random position
+        sparkle.style.left = `${Math.random() * 100}vw`;
+        sparkle.style.top = `${Math.random() * 100}vh`;
+        
+        document.body.appendChild(sparkle);
+        
+        setTimeout(() => sparkle.remove(), 1500);
+    }
+    
+    function printReceipt() {
+        // Clear any existing print styles
+        const existingPrintStyles = document.querySelectorAll('.print-style');
+        existingPrintStyles.forEach(style => style.remove());
+        
+        // Add print styles
+        const printStyle = document.createElement('style');
+        printStyle.className = 'print-style';
+        printStyle.textContent = `
+            @media print {
+                .confirmation-actions,
+                .next-steps-card,
+                .step-icon,
+                .confirmation-icon {
+                    display: none !important;
+                }
+                
+                .confirmation-page-container {
+                    padding: 20px !important;
+                }
+                
+                .confirmation-card {
+                    box-shadow: none !important;
+                    border: 1px solid #000 !important;
+                    background: white !important;
+                    color: black !important;
+                }
+                
+                .fairy-card {
+                    background: white !important;
+                    color: black !important;
+                }
+                
+                .order-item-card, .info-card, .order-total-card {
+                    background: #f8f9fa !important;
+                    border: 1px solid #dee2e6 !important;
+                }
+                
+                body * {
+                    color: black !important;
+                }
+            }
+        `;
+        document.head.appendChild(printStyle);
+        
+        // Print the page
+        window.print();
+        
+        // Remove the print styles after printing
+        setTimeout(() => {
+            printStyle.remove();
+        }, 100);
+    }
+    
+    // Add CSS animation for sparkles
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes sparkleCelebration {
+            0% {
+                transform: scale(0) rotate(0deg);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1) rotate(180deg);
+                opacity: 0.8;
+            }
+            100% {
+                transform: scale(0) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

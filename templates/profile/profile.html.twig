@@ -1,0 +1,1420 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Art Profile{% endblock %}
+
+{% block body %}
+<meta name="csrf-token" content="{{ csrf_token('delete') }}">
+<style>
+    /* Styles spécifiques pour les cartes de galerie */
+    .gallery-card {
+        background: rgba(42, 29, 10, 0.5) !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        border: 1px solid rgba(212, 160, 69, 0.3) !important;
+        transition: all 0.3s ease !important;
+        cursor: pointer !important;
+        height: 100% !important;
+        position: relative !important;
+    }
+
+    .gallery-card:hover {
+        transform: translateY(-5px) !important;
+        box-shadow: 0 10px 25px rgba(184, 165, 243, 0.2) !important;
+        border-color: rgba(212, 160, 69, 0.5) !important;
+    }
+
+    .gallery-image {
+        height: 250px !important;
+        overflow: hidden !important;
+        position: relative !important;
+    }
+
+    .gallery-image img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        transition: transform 0.5s ease !important;
+    }
+
+    .gallery-card:hover .gallery-image img {
+        transform: scale(1.05) !important;
+    }
+
+    .gallery-info {
+        padding: 15px !important;
+    }
+
+    .artist-info {
+        display: flex !important;
+        align-items: center !important;
+        gap: 10px !important;
+        margin-bottom: 10px !important;
+    }
+
+    .artist-avatar {
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 50% !important;
+        background: linear-gradient(45deg, var(--primary-gold), var(--primary-purple)) !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        color: white !important;
+        font-size: 0.8rem !important;
+    }
+
+    .art-title {
+        color: var(--primary-gold) !important;
+        font-family: 'Cinzel', serif !important;
+        font-size: 1.1rem !important;
+        margin-bottom: 8px !important;
+        font-weight: 600 !important;
+    }
+
+    .art-description {
+        color: var(--accent-light) !important;
+        opacity: 0.8 !important;
+        font-size: 0.9rem !important;
+        margin-bottom: 15px !important;
+        line-height: 1.4 !important;
+    }
+
+    .art-stats {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+    }
+
+    .likes-count {
+        color: var(--primary-pink) !important;
+        font-size: 0.9rem !important;
+    }
+
+    .likes-count i {
+        margin-right: 5px !important;
+    }
+
+    .price-tag {
+        color: var(--fantasy-green) !important;
+        font-weight: bold !important;
+        font-size: 1rem !important;
+    }
+
+    .music-tag {
+        color: var(--primary-purple) !important;
+        font-size: 0.9rem !important;
+    }
+
+    .music-tag i {
+        margin-right: 5px !important;
+    }
+
+    .gallery-overlay {
+        position: absolute !important;
+        top: 0 !important;
+        left: 0 !important;
+        right: 0 !important;
+        bottom: 0 !important;
+        background: rgba(26, 10, 42, 0.8) !important;
+        display: flex !important;
+        flex-direction: column !important;
+        align-items: center !important;
+        justify-content: center !important;
+        opacity: 0 !important;
+        transition: opacity 0.3s ease !important;
+        padding: 20px !important;
+    }
+
+    .gallery-card:hover .gallery-overlay {
+        opacity: 1 !important;
+    }
+
+    .overlay-buttons {
+        display: flex !important;
+        gap: 10px !important;
+        margin-top: 15px !important;
+    }
+
+    .overlay-btn {
+        background: rgba(212, 160, 69, 0.2) !important;
+        border: 1px solid rgba(212, 160, 69, 0.4) !important;
+        color: var(--primary-gold) !important;
+        padding: 8px 15px !important;
+        border-radius: 6px !important;
+        font-size: 0.9rem !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+    }
+
+    .overlay-btn:hover {
+        background: rgba(212, 160, 69, 0.4) !important;
+        transform: translateY(-2px) !important;
+    }
+
+    .overlay-btn.delete {
+        background: rgba(199, 148, 136, 0.2) !important;
+        border-color: rgba(199, 148, 136, 0.4) !important;
+        color: var(--primary-pink) !important;
+    }
+
+    .overlay-btn.edit {
+        background: rgba(184, 165, 243, 0.2) !important;
+        border-color: rgba(184, 165, 243, 0.4) !important;
+        color: var(--primary-purple) !important;
+    }
+
+    .overlay-btn.delete:hover {
+        background: rgba(199, 148, 136, 0.4) !important;
+    }
+
+    .overlay-btn.edit:hover {
+        background: rgba(184, 165, 243, 0.4) !important;
+    }
+
+    .category-badge {
+        position: absolute !important;
+        top: 10px !important;
+        left: 10px !important;
+        background: rgba(26, 10, 42, 0.8) !important;
+        color: var(--primary-gold) !important;
+        padding: 4px 10px !important;
+        border-radius: 12px !important;
+        font-size: 0.75rem !important;
+        border: 1px solid rgba(212, 160, 69, 0.3) !important;
+        z-index: 2 !important;
+    }
+
+    /* Styles pour les cartes de blog */
+    .blog-card {
+        background: rgba(42, 29, 10, 0.4) !important;
+        border-radius: 12px !important;
+        overflow: hidden !important;
+        border: 1px solid rgba(184, 165, 243, 0.2) !important;
+        transition: all 0.3s ease !important;
+        cursor: pointer !important;
+        height: 100% !important;
+    }
+
+    .blog-card:hover {
+        transform: translateY(-5px) !important;
+        box-shadow: 0 10px 25px rgba(184, 165, 243, 0.15) !important;
+        border-color: rgba(184, 165, 243, 0.4) !important;
+    }
+
+    .blog-image {
+        height: 180px !important;
+        overflow: hidden !important;
+        position: relative !important;
+    }
+
+    .blog-image img {
+        width: 100% !important;
+        height: 100% !important;
+        object-fit: cover !important;
+        transition: transform 0.5s ease !important;
+    }
+
+    .blog-card:hover .blog-image img {
+        transform: scale(1.05) !important;
+    }
+
+    .blog-content {
+        padding: 20px !important;
+    }
+
+    .blog-category {
+        color: var(--primary-purple) !important;
+        font-size: 0.8rem !important;
+        font-weight: 600 !important;
+        margin-bottom: 8px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+    }
+
+    .blog-title {
+        color: var(--accent-light) !important;
+        font-family: 'Cinzel', serif !important;
+        font-size: 1.2rem !important;
+        margin-bottom: 10px !important;
+        font-weight: 600 !important;
+        line-height: 1.3 !important;
+    }
+
+    .blog-excerpt {
+        color: var(--accent-light) !important;
+        opacity: 0.8 !important;
+        font-size: 0.9rem !important;
+        margin-bottom: 15px !important;
+        line-height: 1.5 !important;
+    }
+
+    .blog-meta {
+        display: flex !important;
+        justify-content: space-between !important;
+        align-items: center !important;
+        padding-top: 15px !important;
+        border-top: 1px solid rgba(184, 165, 243, 0.1) !important;
+    }
+
+    .blog-date {
+        color: var(--primary-gold) !important;
+        font-size: 0.85rem !important;
+    }
+
+    .blog-read-time {
+        color: var(--fantasy-green) !important;
+        font-size: 0.85rem !important;
+    }
+
+    .blog-stats {
+        display: flex !important;
+        gap: 15px !important;
+        color: var(--accent-light) !important;
+        opacity: 0.7 !important;
+        font-size: 0.85rem !important;
+    }
+
+    /* Styles pour les menus d'action */
+    .action-menu {
+        position: absolute !important;
+        top: 10px !important;
+        right: 10px !important;
+        z-index: 10 !important;
+    }
+
+    .action-menu-btn {
+        background: rgba(26, 10, 42, 0.8) !important;
+        border: 1px solid rgba(212, 160, 69, 0.3) !important;
+        color: var(--accent-light) !important;
+        width: 30px !important;
+        height: 30px !important;
+        border-radius: 50% !important;
+        display: flex !important;
+        align-items: center !important;
+        justify-content: center !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+        font-size: 0.9rem !important;
+    }
+
+    .action-menu-btn:hover {
+        background: rgba(212, 160, 69, 0.3) !important;
+        transform: scale(1.1) !important;
+    }
+
+    .action-dropdown {
+        position: absolute !important;
+        top: 35px !important;
+        right: 0 !important;
+        background: rgba(42, 29, 10, 0.95) !important;
+        border: 1px solid rgba(212, 160, 69, 0.3) !important;
+        border-radius: 8px !important;
+        min-width: 150px !important;
+        box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3) !important;
+        display: none !important;
+        z-index: 100 !important;
+        backdrop-filter: blur(10px) !important;
+    }
+
+    .action-dropdown.show {
+        display: block !important;
+    }
+
+    .action-item {
+        padding: 10px 15px !important;
+        color: var(--accent-light) !important;
+        cursor: pointer !important;
+        transition: all 0.3s ease !important;
+        display: flex !important;
+        align-items: center !important;
+        gap: 8px !important;
+        font-size: 0.9rem !important;
+        border-bottom: 1px solid rgba(184, 165, 243, 0.1) !important;
+    }
+
+    .action-item:last-child {
+        border-bottom: none !important;
+    }
+
+    .action-item:hover {
+        background: rgba(184, 165, 243, 0.1) !important;
+        padding-left: 20px !important;
+    }
+
+    .action-item.edit:hover {
+        color: var(--primary-purple) !important;
+    }
+
+    .action-item.delete:hover {
+        color: var(--primary-pink) !important;
+    }
+
+    /* Styles Instagram */
+    .instagram-profile {
+        max-width: 935px;
+        margin: 0 auto;
+        padding: 20px;
+        padding-top: 30px;
+    }
+
+    .icon-btn {
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .icon-btn:hover {
+        color: var(--primary-gold) !important;
+        transform: scale(1.1);
+    }
+
+    .highlight-circle {
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .highlight-circle:hover {
+        transform: scale(1.05);
+        background: linear-gradient(45deg, var(--primary-gold), var(--accent-purple)) !important;
+    }
+
+    .tab-btn {
+        transition: all 0.3s ease;
+        cursor: pointer;
+        font-family: 'Cinzel', serif;
+        font-size: 0.9rem;
+        letter-spacing: 1px;
+    }
+
+    .tab-btn:hover {
+        color: var(--primary-purple) !important;
+    }
+
+    .tab-btn.active {
+        color: var(--primary-gold) !important;
+    }
+
+    .empty-gallery-card {
+        transition: all 0.3s ease;
+    }
+
+    .empty-gallery-card:hover {
+        border-color: rgba(212, 160, 69, 0.5) !important;
+        transform: translateY(-3px) !important;
+    }
+
+    .highlights-scroll {
+        scrollbar-width: thin;
+        scrollbar-color: var(--primary-gold) rgba(42, 29, 10, 0.3);
+    }
+
+    .highlights-scroll::-webkit-scrollbar {
+        height: 4px;
+    }
+
+    .highlights-scroll::-webkit-scrollbar-track {
+        background: rgba(42, 29, 10, 0.3);
+        border-radius: 2px;
+    }
+
+    .highlights-scroll::-webkit-scrollbar-thumb {
+        background: var(--primary-gold);
+        border-radius: 2px;
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+        .instagram-profile {
+            padding: 15px;
+        }
+        
+        .profile-circle {
+            width: 120px !important;
+            height: 120px !important;
+        }
+        
+        .verified-badge {
+            width: 28px !important;
+            height: 28px !important;
+            bottom: 8px !important;
+            right: 8px !important;
+        }
+        
+        .profile-info h2 {
+            font-size: 1.5rem !important;
+        }
+        
+        .row.g-4 {
+            gap: 15px !important;
+        }
+        
+        .col-4, .col-sm-6, .col-md-4 {
+            padding: 5px !important;
+        }
+        
+        .story-highlights {
+            margin-bottom: 20px !important;
+        }
+        
+        .gallery-image {
+            height: 200px !important;
+        }
+        
+        .blog-image {
+            height: 150px !important;
+        }
+        
+        .action-dropdown {
+            min-width: 120px !important;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .profile-circle {
+            width: 100px !important;
+            height: 100px !important;
+        }
+        
+        .d-flex.gap-5 {
+            gap: 20px !important;
+        }
+        
+        .tab-btn {
+            font-size: 0.8rem !important;
+            padding: 12px 0 !important;
+        }
+        
+        .art-title {
+            font-size: 1rem !important;
+        }
+        
+        .art-description {
+            font-size: 0.85rem !important;
+        }
+        
+        .blog-title {
+            font-size: 1.1rem !important;
+        }
+        
+        .blog-excerpt {
+            font-size: 0.85rem !important;
+        }
+        
+        .overlay-buttons {
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .overlay-btn {
+            padding: 6px 10px !important;
+            font-size: 0.8rem !important;
+        }
+    }
+</style>
+
+<!-- Add CSRF token storage -->
+<div id="csrf-token" data-token="{{ csrf_token('post_create') }}" style="display: none;"></div>
+
+<div class="instagram-profile">
+    <!-- Profile Header -->
+    <div class="profile-header mb-8">
+        <div class="row">
+            <!-- Profile Image Column -->
+            <div class="col-md-3 text-center text-md-start">
+                <div class="profile-image-wrapper mb-3 mb-md-0" style="position: relative; display: inline-block;">
+                    <div class="profile-circle" style="width: 150px; height: 150px; border-radius: 50%; background: linear-gradient(45deg, var(--primary-gold), var(--primary-purple), var(--accent-purple)); padding: 4px;">
+                        <div style="width: 100%; height: 100%; border-radius: 50%; background: rgba(42, 29, 10, 0.9); display: flex; align-items: center; justify-content: center; overflow: hidden; border: 2px solid rgba(212, 160, 69, 0.5);">
+                            <i class="fas fa-wizard" style="font-size: 4rem; color: var(--primary-gold);"></i>
+                        </div>
+                    </div>
+                    <div class="verified-badge" style="position: absolute; bottom: 10px; right: 10px; width: 32px; height: 32px; background: var(--primary-gold); border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 3px solid rgba(42, 29, 10, 0.9);">
+                        <i class="fas fa-check" style="color: var(--accent-light); font-size: 0.9rem;"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Profile Info Column -->
+            <div class="col-md-6">
+                <div class="profile-info">
+                    <!-- Username Row -->
+                    <div class="d-flex align-items-center gap-3 mb-3">
+                        <h2 style="color: var(--accent-light); margin: 0; font-weight: 300; font-size: 1.8rem;">
+                            {{ app.user ? app.user.username : 'Art Profile' }}
+                        </h2>
+                        <button class="upload-btn" onclick="editProfile()" style="padding: 6px 16px !important; font-size: 0.9rem;">
+                            Edit Profile
+                        </button>
+                        <button class="upload-btn" onclick="shareProfile()" style="padding: 6px 16px !important; font-size: 0.9rem; background: rgba(184, 165, 243, 0.8) !important;">
+                            Share
+                        </button>
+                        <button class="icon-btn" onclick="toggleSettings()" style="background: none; border: none; color: var(--accent-light); font-size: 1.2rem;">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                    </div>
+
+                    <!-- Stats Row -->
+                    <div class="d-flex gap-5 mb-4">
+                        <div class="text-center">
+                            <div style="font-size: 1.1rem; color: var(--accent-light); font-weight: 600;">
+                                {{ posts|length }}
+                            </div>
+                            <div style="color: var(--accent-light); opacity: 0.8; font-size: 0.9rem;">
+                                posts
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div style="font-size: 1.1rem; color: var(--accent-light); font-weight: 600;">
+                                {{ random(100, 1000) }}
+                            </div>
+                            <div style="color: var(--accent-light); opacity: 0.8; font-size: 0.9rem;">
+                                followers
+                            </div>
+                        </div>
+                        <div class="text-center">
+                            <div style="font-size: 1.1rem; color: var(--accent-light); font-weight: 600;">
+                                {{ random(50, 200) }}
+                            </div>
+                            <div style="color: var(--accent-light); opacity: 0.8; font-size: 0.9rem;">
+                                following
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bio -->
+                    <div class="bio mb-3">
+                        <div style="color: var(--accent-light); font-weight: 600; margin-bottom: 5px;">
+                            {{ app.user ? app.user.username : 'Art Profile' }}
+                        </div>
+                        <p style="color: var(--accent-light); margin: 0 0 8px 0; line-height: 1.4;">
+                            Fantasy artist & digital creator ✨
+                        </p>
+                        <a href="#" style="color: var(--primary-purple); text-decoration: none; font-weight: 600;">
+                            www.fantasyart.com
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- New Post Button Column -->
+            <div class="col-md-3 d-flex align-items-center justify-content-center">
+                <div class="d-flex flex-column gap-2">
+                    <button class="upload-btn" onclick="createNewPost()" style="padding: 10px 20px !important; font-size: 0.9rem;">
+                        <i class="fas fa-plus"></i> New Art
+                    </button>
+                    <button class="upload-btn" onclick="createNewBlog()" style="padding: 10px 20px !important; font-size: 0.9rem; background: linear-gradient(45deg, rgba(184, 165, 243, 0.9), rgba(149, 84, 148, 0.9)) !important;">
+                        <i class="fas fa-pen-fancy"></i> New Blog
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Story Highlights -->
+    <div class="story-highlights mb-8">
+        <div class="d-flex align-items-center justify-content-between mb-3">
+            <h4 style="color: var(--accent-light); font-weight: 300; margin: 0;">Story Highlights</h4>
+            <button class="icon-btn" onclick="addHighlight()" style="background: none; border: none; color: var(--primary-gold);">
+                <i class="fas fa-plus-circle"></i>
+            </button>
+        </div>
+        <div class="highlights-scroll" style="display: flex; gap: 20px; overflow-x: auto; padding: 10px 0;">
+            {% for i in 1..5 %}
+            <div class="highlight-item" style="text-align: center; min-width: 80px;">
+                <div class="highlight-circle mb-2" style="width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(45deg, var(--primary-gold), var(--primary-purple)); padding: 2px; margin: 0 auto;">
+                    <div style="width: 100%; height: 100%; border-radius: 50%; background: rgba(42, 29, 10, 0.9); display: flex; align-items: center; justify-content: center; overflow: hidden;">
+                        <i class="fas fa-{{ ['dragon', 'crown', 'moon', 'star', 'gem'][i-1] }}" style="color: var(--primary-gold); font-size: 1.5rem;"></i>
+                    </div>
+                </div>
+                <div style="color: var(--accent-light); font-size: 0.8rem; white-space: nowrap;">
+                    {{ ['Dragon Art', 'Royalty', 'Moonlight', 'Stars', 'Gems'][i-1] }}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Content Tabs -->
+    <div class="content-tabs mb-4">
+        <div class="d-flex justify-content-center border-top" style="border-color: rgba(212, 160, 69, 0.2) !important;">
+            <button class="tab-btn active" onclick="switchTab('posts')" style="flex: 1; padding: 16px 0; background: none; border: none; color: var(--primary-gold); border-top: 1px solid var(--primary-gold); display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <i class="fas fa-th"></i> POSTS
+            </button>
+            <button class="tab-btn" onclick="switchTab('blog')" style="flex: 1; padding: 16px 0; background: none; border: none; color: var(--accent-light); border-top: 1px solid transparent; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <i class="fas fa-book-open"></i> BLOG
+            </button>
+            <button class="tab-btn" onclick="switchTab('saved')" style="flex: 1; padding: 16px 0; background: none; border: none; color: var(--accent-light); border-top: 1px solid transparent; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <i class="far fa-bookmark"></i> SAVED
+            </button>
+            <button class="tab-btn" onclick="switchTab('tagged')" style="flex: 1; padding: 16px 0; background: none; border: none; color: var(--accent-light); border-top: 1px solid transparent; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <i class="far fa-user"></i> TAGGED
+            </button>
+        </div>
+    </div>
+
+    <!-- Posts Grid -->
+    <div class="posts-grid" id="postsTab">
+        <div class="row g-4">
+            {% for post in posts %}
+                <div class="col-md-4 col-sm-6">
+                    <div class="gallery-card" data-post-id="{{ post.id }}">
+                        <!-- Action Menu -->
+                        <div class="action-menu">
+                            <button class="action-menu-btn" onclick="togglePostMenu({{ post.id }})">
+                                <i class="fas fa-ellipsis-v"></i>
+                            </button>
+                            <div class="action-dropdown" id="postMenu{{ post.id }}">
+                                <div class="action-item edit" onclick="editPost({{ post.id }})">
+                                    <i class="fas fa-edit"></i> Edit Post
+                                </div>
+                                <div class="action-item delete" onclick="deletePost({{ post.id }})">
+                                    <i class="fas fa-trash"></i> Delete Post
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Category Badge -->
+                        <div class="category-badge">
+                            {% if post.tags and post.tags|length > 0 %}
+                                {{ post.tags[0] }}
+                            {% else %}
+                                Fantasy
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Image Container -->
+                        <div class="gallery-image">
+                            {% if post.image %}
+                                <img src="{{ asset('uploads/posts/' ~ post.image) }}" alt="{{ post.titlePost }}">
+                            {% else %}
+                                <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #D4A045, #B07547); display: flex; align-items: center; justify-content: center;">
+                                    <i class="fas fa-image" style="font-size: 3.5rem; color: rgba(255,255,255,0.9);"></i>
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Card Info -->
+                        <div class="gallery-info">
+                            <div class="artist-info">
+                                <div class="artist-avatar">
+                                    <i class="fas fa-wizard"></i>
+                                </div>
+                                <div>
+                                    <div style="color: var(--accent-light); font-weight: 600; font-size: 0.9rem;">
+                                        @{{ app.user ? app.user.username : 'artprofile' }}
+                                    </div>
+                                    <div style="color: var(--accent-light); opacity: 0.7; font-size: 0.8rem;">
+                                        {{ post.createdAt ? post.createdAt|date('M d, Y') : 'Just now' }}
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <h4 class="art-title">
+                                {{ post.titlePost|default('Untitled Artwork') }}
+                            </h4>
+                            
+                            <p class="art-description">
+                                {{ post.content|slice(0, 100) }}{{ post.content|length > 100 ? '...' : '' }}
+                            </p>
+                            
+                            <div class="art-stats">
+                                <div class="likes-count">
+                                    <i class="fas fa-heart"></i> {{ post.likes|default(0)|number_format }}
+                                </div>
+                                {% if post.music %}
+                                    <div class="music-tag">
+                                        <i class="fas fa-music"></i> {{ post.music|slice(0, 15) }}{{ post.music|length > 15 ? '...' : '' }}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                        
+                        <!-- Overlay -->
+                        <div class="gallery-overlay">
+                            <h4 style="color: var(--primary-gold); margin-bottom: 10px; text-align: center;">
+                                {{ post.titlePost|default('Untitled Artwork') }}
+                            </h4>
+                            <p style="color: var(--accent-light); text-align: center; margin-bottom: 15px;">
+                                {{ post.content|slice(0, 80) }}{{ post.content|length > 80 ? '...' : '' }}
+                            </p>
+                            <div class="overlay-buttons">
+                                <button class="overlay-btn edit" onclick="editPost({{ post.id }})">
+                                    <i class="fas fa-edit"></i> Edit
+                                </button>
+                                <button class="overlay-btn delete" onclick="deletePost({{ post.id }})">
+                                    <i class="fas fa-trash"></i> Delete
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% else %}
+                <div class="col-12 text-center">
+                    <p style="color: var(--accent-light); text-align:center;">
+                        No posts yet ✨
+                    </p>
+                </div>
+            {% endfor %}
+            
+            <!-- Empty Post Card -->
+            <div class="col-md-4 col-sm-6">
+                <div class="empty-gallery-card" style="background: rgba(42, 29, 10, 0.3); border-radius: 12px; border: 2px dashed rgba(212, 160, 69, 0.3); height: 100%; min-height: 350px; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="createNewPost()">
+                    <div class="text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-plus-circle" style="font-size: 3rem; color: var(--primary-gold);"></i>
+                        </div>
+                        <h4 style="color: var(--primary-gold); margin-bottom: 10px;">Create New Post</h4>
+                        <p style="color: var(--accent-light); opacity: 0.8; font-size: 0.9rem;">
+                            Share your latest artwork
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Blog Grid -->
+    <div class="blog-grid" id="blogTab" style="display: none;">
+        <div class="row g-4">
+            {% for i in 1..6 %}
+            <div class="col-md-6 col-lg-4">
+                <div class="blog-card" data-blog-id="{{ i }}">
+                    <!-- Action Menu -->
+                    <div class="action-menu">
+                        <button class="action-menu-btn" onclick="toggleBlogMenu({{ i }})">
+                            <i class="fas fa-ellipsis-v"></i>
+                        </button>
+                        <div class="action-dropdown" id="blogMenu{{ i }}">
+                            <div class="action-item edit" onclick="editBlogPost({{ i }})">
+                                <i class="fas fa-edit"></i> Edit Blog
+                            </div>
+                            <div class="action-item delete" onclick="deleteBlogPost({{ i }})">
+                                <i class="fas fa-trash"></i> Delete Blog
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Blog Image -->
+                    <div class="blog-image">
+                        <div style="width: 100%; height: 100%; background: linear-gradient(135deg, {{ ['#B8A5F3', '#D4A045', '#5CDB95', '#955494', '#05386B', '#C79488'][i-1] }}, {{ ['#955494', '#B07547', '#379683', '#B8A5F3', '#3498db', '#D4A045'][i-1] }}); display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-{{ ['scroll', 'quill', 'book', 'pencil-alt', 'newspaper', 'feather-alt'][i-1] }}" style="font-size: 3rem; color: rgba(255,255,255,0.9);"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- Blog Content -->
+                    <div class="blog-content">
+                        <!-- Category -->
+                        <div class="blog-category">
+                            {{ ['Art Tutorial', 'Behind the Scenes', 'World Building', 'Character Design', 'Industry News', 'Creative Process'][i-1] }}
+                        </div>
+                        
+                        <!-- Title -->
+                        <h3 class="blog-title">
+                            {{ ['Mastering Fantasy Lighting Techniques', 'Creating Dragons from Scratch', 'Building Magical Worlds', 'Character Backstory Development', 'Future of Fantasy Art', 'Overcoming Artist Block'][i-1] }}
+                        </h3>
+                        
+                        <!-- Excerpt -->
+                        <p class="blog-excerpt">
+                            {{ ['Learn how to create magical lighting effects that bring your fantasy scenes to life...', 'Step-by-step guide to designing believable dragons with unique personalities...', 'My process for creating immersive fantasy worlds that feel real...', 'How to create deep, meaningful backstories for your characters...', 'Latest trends and technologies shaping the future of fantasy art...', 'Practical tips for overcoming creative blocks and staying inspired...'][i-1] }}
+                        </p>
+                        
+                        <!-- Meta Information -->
+                        <div class="blog-meta">
+                            <div class="blog-date">
+                                <i class="far fa-calendar"></i> {{ ['3 days ago', '1 week ago', '2 weeks ago', '3 weeks ago', '1 month ago', '2 months ago'][i-1] }}
+                            </div>
+                            <div class="blog-read-time">
+                                <i class="far fa-clock"></i> {{ ['5 min read', '8 min read', '10 min read', '6 min read', '7 min read', '4 min read'][i-1] }}
+                            </div>
+                        </div>
+                        
+                        <!-- Stats -->
+                        <div class="blog-stats mt-3">
+                            <span><i class="fas fa-eye"></i> {{ (i*123 + 450)|number_format }} views</span>
+                            <span><i class="fas fa-comment"></i> {{ (i*5 + 12)|number_format }} comments</span>
+                            <span><i class="fas fa-heart"></i> {{ (i*34 + 89)|number_format }} likes</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+            
+            <!-- Empty Blog Card -->
+            <div class="col-md-6 col-lg-4">
+                <div class="empty-gallery-card" style="background: rgba(42, 29, 10, 0.3); border-radius: 12px; border: 2px dashed rgba(184, 165, 243, 0.3); height: 100%; min-height: 400px; display: flex; align-items: center; justify-content: center; cursor: pointer;" onclick="createNewBlog()">
+                    <div class="text-center p-4">
+                        <div class="mb-3">
+                            <i class="fas fa-pen-fancy" style="font-size: 3rem; color: var(--primary-purple);"></i>
+                        </div>
+                        <h4 style="color: var(--primary-purple); margin-bottom: 10px;">Write New Blog</h4>
+                        <p style="color: var(--accent-light); opacity: 0.8; font-size: 0.9rem;">
+                            Share your thoughts and tutorials
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Saved Grid (Hidden by default) -->
+    <div class="saved-grid" id="savedTab" style="display: none;">
+        <div class="row g-4">
+            {% for i in 1..6 %}
+            <div class="col-md-4 col-sm-6">
+                <div class="gallery-card">
+                    <div class="category-badge">
+                        Saved
+                    </div>
+                    
+                    <div class="gallery-image">
+                        <div style="width: 100%; height: 100%; background: linear-gradient(135deg, rgba(184, 165, 243, 0.4), rgba(149, 84, 148, 0.4)); display: flex; align-items: center; justify-content: center;">
+                            <i class="fas fa-bookmark" style="font-size: 3rem; color: var(--primary-purple);"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="gallery-info">
+                        <div class="artist-info">
+                            <div class="artist-avatar">
+                                <i class="fas fa-wizard"></i>
+                            </div>
+                            <div>
+                                <div style="color: var(--accent-light); font-weight: 600; font-size: 0.9rem;">
+                                    @arcane_artist
+                                </div>
+                                <div style="color: var(--accent-light); opacity: 0.7; font-size: 0.8rem;">
+                                    1 week ago
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <h4 class="art-title">
+                            {{ ['Mystic Waterfall', 'Celestial Dance', 'Forest Guardian', 'Desert Mirage', 'Ice Kingdom', 'Volcano Heart'][i-1] }}
+                        </h4>
+                        
+                        <p class="art-description">
+                            Saved artwork from other fantasy artists
+                        </p>
+                        
+                        <div class="art-stats">
+                            <div class="likes-count">
+                                <i class="fas fa-heart"></i> {{ (i*67 + 200)|number_format }}
+                            </div>
+                            <div class="price-tag">
+                                ${{ [249, 299, 199, 349, 299, 399][i-1] }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        <div class="text-center mt-4">
+            <p style="color: var(--accent-light); opacity: 0.8;">
+                <i class="fas fa-lock"></i> Only you can see your saved posts
+            </p>
+        </div>
+    </div>
+
+    <!-- Tagged Grid (Hidden by default) -->
+    <div class="tagged-grid" id="taggedTab" style="display: none;">
+        <div class="text-center py-5">
+            <div class="mb-4">
+                <i class="fas fa-user-tag" style="font-size: 3rem; color: var(--primary-gold);"></i>
+            </div>
+            <h4 style="color: var(--accent-light); margin-bottom: 10px;">Photos of You</h4>
+            <p style="color: var(--accent-light); opacity: 0.8; max-width: 400px; margin: 0 auto;">
+                When people tag you in photos, they'll appear here.
+            </p>
+        </div>
+    </div>
+
+    <!-- Floating Action Buttons for Mobile -->
+    <div class="fab-mobile d-md-none" style="position: fixed; bottom: 20px; right: 20px; z-index: 100; display: flex; flex-direction: column; gap: 10px;">
+        <button class="upload-btn" onclick="createNewPost()" style="width: 56px; height: 56px; border-radius: 50%; padding: 0 !important; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(212, 160, 69, 0.3);">
+            <i class="fas fa-plus" style="font-size: 1.2rem;"></i>
+        </button>
+        <button class="upload-btn" onclick="createNewBlog()" style="width: 56px; height: 56px; border-radius: 50%; padding: 0 !important; display: flex; align-items: center; justify-content: center; box-shadow: 0 4px 20px rgba(184, 165, 243, 0.3); background: linear-gradient(45deg, rgba(184, 165, 243, 0.9), rgba(149, 84, 148, 0.9)) !important;">
+            <i class="fas fa-pen-fancy" style="font-size: 1.2rem;"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    // Variables globales
+    let currentTab = 'posts';
+    
+    // Helper function to get CSRF token
+    function getCsrfToken() {
+        const csrfElement = document.getElementById('csrf-token');
+        return csrfElement ? csrfElement.dataset.token : '';
+    }
+    
+    // Fermer tous les menus déroulants
+    function closeAllMenus() {
+        document.querySelectorAll('.action-dropdown').forEach(menu => {
+            menu.classList.remove('show');
+        });
+    }
+    
+    // Basculer le menu d'un post
+    function togglePostMenu(postId) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById('postMenu' + postId);
+        const isOpen = menu.classList.contains('show');
+        
+        closeAllMenus();
+        
+        if (!isOpen) {
+            menu.classList.add('show');
+        }
+    }
+    
+    // Basculer le menu d'un blog
+    function toggleBlogMenu(blogId) {
+        if (event) event.stopPropagation();
+        const menu = document.getElementById('blogMenu' + blogId);
+        const isOpen = menu.classList.contains('show');
+        
+        closeAllMenus();
+        
+        if (!isOpen) {
+            menu.classList.add('show');
+        }
+    }
+    
+    // Fermer les menus au clic ailleurs
+    document.addEventListener('click', function() {
+        closeAllMenus();
+    });
+    
+    // Empêcher la fermeture quand on clique sur le menu
+    document.querySelectorAll('.action-menu-btn, .action-dropdown').forEach(element => {
+        element.addEventListener('click', function(e) {
+            e.stopPropagation();
+        });
+    });
+    
+    // Fonction pour changer d'onglet
+    function switchTab(tabName, event) {
+        if (event) event.preventDefault();
+        
+        // Cacher tous les onglets
+        document.getElementById('postsTab').style.display = 'none';
+        document.getElementById('blogTab').style.display = 'none';
+        document.getElementById('savedTab').style.display = 'none';
+        document.getElementById('taggedTab').style.display = 'none';
+        
+        // Retirer la classe active de tous les boutons
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.classList.remove('active');
+            btn.style.color = 'var(--accent-light)';
+            btn.style.borderTop = '1px solid transparent';
+        });
+        
+        // Afficher l'onglet sélectionné
+        document.getElementById(tabName + 'Tab').style.display = 'block';
+        
+        // Ajouter la classe active au bouton cliqué
+        if (event && event.target) {
+            event.target.classList.add('active');
+            event.target.style.color = 'var(--primary-gold)';
+            event.target.style.borderTop = '1px solid var(--primary-gold)';
+        }
+        
+        currentTab = tabName;
+    }
+    
+    // Créer un nouveau post d'art
+    function createNewPost() {
+        console.log("Creating new post...");
+        window.location.href = '{{ path("post_new") }}';
+        
+        // Créer la modale
+        const modalHTML = `
+            <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+                <div style="background: rgba(42, 29, 10, 0.95); border-radius: 12px; width: 90%; max-width: 500px; border: 2px solid var(--primary-purple);">
+                    <div style="padding: 25px;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 style="color: var(--primary-purple); margin: 0;">
+                                <i class="fas fa-plus-circle"></i> Create New Post
+                            </h4>
+                            <button onclick="closeModal()" style="background: none; border: none; color: var(--accent-light); font-size: 1.2rem; cursor: pointer;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <p style="color: var(--accent-light); text-align: center; margin-bottom: 20px;">
+                            Post creation form would appear here.
+                        </p>
+                        
+                        <button onclick="closeModal()" style="width: 100%; padding: 12px; background: var(--primary-purple); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            Close Modal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Ajouter la modale
+        const modalDiv = document.createElement('div');
+        modalDiv.innerHTML = modalHTML;
+        modalDiv.id = 'postModal';
+        document.body.appendChild(modalDiv);
+        
+        // Empêcher le scroll
+        document.body.style.overflow = 'hidden';
+    }
+    
+    // Fermer la modale
+    function closeModal() {
+        const modal = document.getElementById('postModal') || 
+                      document.querySelector('div[style*="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9)"]');
+        
+        if (modal) {
+            modal.remove();
+        }
+        
+        // Réactiver le scroll
+        document.body.style.overflow = 'auto';
+        closeAllMenus();
+    }
+    
+function deletePost(postId) {
+    closeAllMenus();
+    
+    if (confirm('Are you sure you want to delete this artwork? This action cannot be undone.')) {
+        // Utiliser la fonction path() de Twig pour générer l'URL
+        const url = '{{ path("post_delete", {"id": "POST_ID"}) }}'.replace('POST_ID', postId);
+        
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = url;
+        form.style.display = 'none';
+        
+        // Créer un token CSRF via une requête AJAX
+        fetch('/post/csrf-token/' + postId)
+            .then(response => response.json())
+            .then(data => {
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '_token';
+                csrfInput.value = data.token;
+                form.appendChild(csrfInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            })
+            .catch(error => {
+                console.error('Error getting CSRF token:', error);
+                // Fallback: utiliser un token générique
+                const csrfInput = document.createElement('input');
+                csrfInput.type = 'hidden';
+                csrfInput.name = '_token';
+                csrfInput.value = '{{ csrf_token("delete") }}';
+                form.appendChild(csrfInput);
+                
+                document.body.appendChild(form);
+                form.submit();
+            });
+    }
+}
+    
+    // Éditer le profil
+    function editProfile() {
+        console.log("Editing profile...");
+        showToast('✨ Profile edit would open here!');
+    }
+    
+    // Sauvegarder les changements du profil
+    function saveProfileChanges() {
+        showToast('✨ Profile updated successfully! ✨');
+        closeModal();
+    }
+    
+    // Éditer un post
+    function editPost(postId) {
+        closeAllMenus();
+        console.log("Editing post:", postId);
+        showToast('🎨 Edit post: ' + postId);
+        window.location.href = '{{ path("post_edit", {"id": "POST_ID"}) }}'.replace('POST_ID', postId);
+        
+    }
+    
+    // Sauvegarder les changements d'un post
+    function savePostChanges(postId) {
+        showToast('🎨 Artwork updated successfully! ✨');
+        closeModal();
+    }
+    
+    // Éditer un blog post
+    function editBlogPost(blogId) {
+        closeAllMenus();
+        console.log("Editing blog:", blogId);
+        showToast('📝 Edit blog: ' + blogId);
+    }
+    
+    // Sauvegarder les changements d'un blog
+    function saveBlogChanges(blogId) {
+        showToast('📝 Blog post updated successfully! ✨');
+        closeModal();
+    }
+    
+    // Supprimer un blog post
+    function deleteBlogPost(blogId) {
+        closeAllMenus();
+        
+        if (confirm('Are you sure you want to delete this blog post? This action cannot be undone.')) {
+            console.log("Deleting blog:", blogId);
+            showToast('🗑️ Blog post deleted successfully! (Demo)');
+        }
+    }
+    
+    // Partager le profil
+    function shareProfile() {
+        const profileUrl = window.location.href;
+        
+        // Utiliser l'API Web Share si disponible
+        if (navigator.share) {
+            navigator.share({
+                title: 'Check out ' + (document.querySelector('.profile-info h2')?.textContent || 'Art Profile') + '\'s profile!',
+                text: 'View amazing fantasy artworks and creations',
+                url: profileUrl,
+            }).catch(error => {
+                console.log('Error sharing:', error);
+            });
+        } else {
+            // Fallback: copier dans le presse-papier
+            navigator.clipboard.writeText(profileUrl).then(() => {
+                showToast('🔗 Profile link copied to clipboard!');
+            }).catch(err => {
+                console.log('Error copying:', err);
+                showToast('🔗 Link: ' + profileUrl);
+            });
+        }
+    }
+    
+    // Afficher les paramètres
+    function toggleSettings() {
+        showToast('⚙️ Settings menu would open here.');
+    }
+    
+    // Ajouter un highlight
+    function addHighlight() {
+        showToast('✨ Add new story highlight');
+    }
+    
+    // Créer un nouveau blog
+    function createNewBlog() {
+        console.log("Creating new blog...");
+        
+        
+        // Créer la modale
+        const modalHTML = `
+            <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 9999;">
+                <div style="background: rgba(42, 29, 10, 0.95); border-radius: 12px; width: 90%; max-width: 600px; border: 2px solid var(--primary-purple);">
+                    <div style="padding: 25px;">
+                        <div class="d-flex justify-content-between align-items-center mb-4">
+                            <h4 style="color: var(--primary-purple); margin: 0;">
+                                <i class="fas fa-pen-fancy"></i> Write New Blog Post
+                            </h4>
+                            <button onclick="closeModal()" style="background: none; border: none; color: var(--accent-light); font-size: 1.2rem; cursor: pointer;">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        
+                        <p style="color: var(--accent-light); text-align: center; margin-bottom: 20px;">
+                            Blog creation form would appear here.
+                        </p>
+                        
+                        <button onclick="closeModal()" style="width: 100%; padding: 12px; background: linear-gradient(45deg, var(--primary-purple), #955494); color: white; border: none; border-radius: 6px; cursor: pointer;">
+                            Close Modal
+                        </button>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        // Ajouter la modale
+        const modalDiv = document.createElement('div');
+        modalDiv.innerHTML = modalHTML;
+        modalDiv.id = 'blogModal';
+        document.body.appendChild(modalDiv);
+        
+        // Empêcher le scroll
+        document.body.style.overflow = 'hidden';
+    }
+    
+    // Like un post
+    function likePost(postId) {
+        console.log("Liking post:", postId);
+        showToast('💖 Liked post ' + postId + '!');
+    }
+    
+    // Like un blog post
+    function likeBlogPost(blogId) {
+        console.log("Liking blog:", blogId);
+        showToast('📝 Liked blog post ' + blogId + '!');
+    }
+    
+    // Afficher un toast (notification)
+    function showToast(message) {
+        // Supprimer les toasts existants
+        const existingToasts = document.querySelectorAll('.custom-toast');
+        existingToasts.forEach(toast => toast.remove());
+        
+        // Créer le toast
+        const toast = document.createElement('div');
+        toast.className = 'custom-toast';
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(42, 29, 10, 0.95);
+            color: var(--primary-gold);
+            padding: 12px 24px;
+            border-radius: 25px;
+            z-index: 10000;
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 160, 69, 0.3);
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        `;
+        
+        toast.innerHTML = `<i class="fas fa-sparkles"></i> ${message}`;
+        document.body.appendChild(toast);
+        
+        // Animation d'entrée
+        setTimeout(() => {
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+        }, 10);
+        
+        // Animation de sortie après 3 secondes
+        setTimeout(() => {
+            toast.style.transform = 'translateX(-50%) translateY(100px)';
+            setTimeout(() => {
+                if (toast.parentNode) {
+                    document.body.removeChild(toast);
+                }
+            }, 300);
+        }, 3000);
+    }
+    
+    // Initialiser après le chargement du DOM
+    document.addEventListener('DOMContentLoaded', function() {
+        console.log("Profile page JavaScript loaded");
+        
+        // Attacher les événements aux boutons principaux
+        const buttons = [
+            { selector: 'button[onclick*="createNewPost"]', func: createNewPost },
+            { selector: 'button[onclick*="createNewBlog"]', func: createNewBlog },
+            { selector: 'button[onclick*="editProfile"]', func: editProfile },
+            { selector: 'button[onclick*="shareProfile"]', func: shareProfile },
+            { selector: 'button[onclick*="toggleSettings"]', func: toggleSettings },
+            { selector: 'button[onclick*="addHighlight"]', func: addHighlight }
+        ];
+        
+        buttons.forEach(btn => {
+            const elements = document.querySelectorAll(btn.selector);
+            elements.forEach(element => {
+                // Garder l'ancien onclick comme backup, mais ajouter addEventListener
+                const oldOnClick = element.getAttribute('onclick');
+                element.removeAttribute('onclick');
+                
+                element.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    btn.func();
+                });
+                
+                // Restaurer l'ancien onclick comme propriété
+                if (oldOnClick) {
+                    element.onclick = function() {
+                        try {
+                            eval(oldOnClick);
+                        } catch(err) {
+                            console.log('Error executing onclick:', err);
+                        }
+                    };
+                }
+            });
+        });
+        
+        // Attacher les onglets
+        const tabButtons = document.querySelectorAll('.tab-btn');
+        tabButtons.forEach(button => {
+            const oldOnClick = button.getAttribute('onclick');
+            if (oldOnClick && oldOnClick.includes('switchTab')) {
+                const tabName = oldOnClick.match(/switchTab\('(\w+)'\)/);
+                if (tabName && tabName[1]) {
+                    button.removeAttribute('onclick');
+                    button.addEventListener('click', function(e) {
+                        switchTab(tabName[1], e);
+                    });
+                }
+            }
+        });
+        
+        // Effet de hover sur les cartes vides
+        const emptyCards = document.querySelectorAll('.empty-gallery-card');
+        emptyCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const isBlogCard = this.querySelector('.fa-pen-fancy');
+                this.style.borderColor = isBlogCard 
+                    ? 'rgba(184, 165, 243, 0.5)' 
+                    : 'rgba(212, 160, 69, 0.5)';
+                this.style.transform = 'translateY(-3px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                const isBlogCard = this.querySelector('.fa-pen-fancy');
+                this.style.borderColor = isBlogCard 
+                    ? 'rgba(184, 165, 243, 0.3)' 
+                    : 'rgba(212, 160, 69, 0.3)';
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Effet de hover sur les cartes de blog
+        const blogCards = document.querySelectorAll('.blog-card');
+        blogCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Rendre les highlights cliquables
+        document.querySelectorAll('.highlight-circle').forEach(highlight => {
+            highlight.addEventListener('click', function() {
+                const title = this.parentElement.querySelector('div:last-child').textContent;
+                showToast('Viewing: ' + title);
+            });
+        });
+        
+        // Fermer la modale avec ESC
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+        
+        // Fermer la modale en cliquant à l'extérieur
+        document.addEventListener('click', function(e) {
+            const modal = document.getElementById('postModal') || document.getElementById('blogModal');
+            if (modal && e.target === modal) {
+                closeModal();
+            }
+        });
+        
+        console.log("All event listeners attached successfully");
+    });
+    
+    // Gestion des erreurs globales
+    window.addEventListener('error', function(e) {
+        console.error('JavaScript Error:', e.message, 'at', e.filename, 'line', e.lineno);
+    });
+</script>
+{% endblock %}

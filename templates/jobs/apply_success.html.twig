@@ -1,0 +1,159 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Application Successful - MyFantasy{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="success-card text-center p-5">
+                <div class="success-icon mb-4">
+                    <i class="fas fa-check-circle fa-5x text-success"></i>
+                </div>
+                
+                <h1 class="fairy-title mb-3">Congratulations! 🎉</h1>
+                
+                <div class="alert alert-success mb-4">
+                    <h4 class="alert-heading">Application Submitted!</h4>
+                    <p class="mb-0">
+                        You have successfully applied for <strong>{{ jobTitle }}</strong> 
+                        at <strong>{{ company }}</strong>.
+                    </p>
+                </div>
+                
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="fas fa-info-circle"></i> What's next?</h5>
+                        <ul class="text-start">
+                            <li>The recruiter will review your application</li>
+                            <li>You may be contacted for an interview</li>
+                            <li>Check your email for updates</li>
+                            <li>Keep your portfolio updated</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="d-flex justify-content-center gap-3">
+                    <a href="{{ path('jobs') }}" class="btn btn-primary">
+                        <i class="fas fa-briefcase"></i> Browse More Jobs
+                    </a>
+                    <a href="{{ path('home') }}" class="btn btn-outline-secondary">
+                        <i class="fas fa-home"></i> Back to Home
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .success-card {
+        background: rgba(42, 29, 10, 0.2);
+        border: 1px solid rgba(92, 219, 149, 0.3);
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+    }
+    
+    .success-icon {
+        animation: scaleIn 0.8s ease;
+    }
+    
+    @keyframes scaleIn {
+        from {
+            transform: scale(0);
+            opacity: 0;
+        }
+        to {
+            transform: scale(1);
+            opacity: 1;
+        }
+    }
+    
+    .alert-success {
+        background: rgba(92, 219, 149, 0.1);
+        border-color: #5CDB95;
+        color: #f5f1e8;
+    }
+    
+    .card {
+        background: rgba(26, 10, 42, 0.3);
+        border: 1px solid rgba(212, 160, 69, 0.2);
+    }
+    
+    .card-title {
+        color: var(--primary-purple);
+        font-family: 'Cinzel', serif;
+    }
+    
+    ul {
+        list-style: none;
+        padding-left: 0;
+    }
+    
+    li {
+        padding: 5px 0;
+        color: rgba(245, 241, 232, 0.9);
+    }
+    
+    li:before {
+        content: '✓';
+        color: #5CDB95;
+        font-weight: bold;
+        margin-right: 10px;
+    }
+    
+    .btn-primary {
+        background: linear-gradient(45deg, var(--primary-gold), var(--accent-purple));
+        border: none;
+        padding: 10px 25px;
+        border-radius: 25px;
+    }
+    
+    .btn-outline-secondary {
+        border-color: var(--primary-purple);
+        color: var(--primary-purple);
+        padding: 10px 25px;
+        border-radius: 25px;
+    }
+    
+    .btn-outline-secondary:hover {
+        background: var(--primary-purple);
+        color: white;
+    }
+</style>
+
+<script>
+    // Simple confetti effect
+    document.addEventListener('DOMContentLoaded', function() {
+        for (let i = 0; i < 20; i++) {
+            setTimeout(() => {
+                const confetti = document.createElement('div');
+                confetti.innerHTML = '🎉';
+                confetti.style.position = 'fixed';
+                confetti.style.fontSize = Math.random() * 20 + 10 + 'px';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.top = '-50px';
+                confetti.style.zIndex = '9999';
+                confetti.style.pointerEvents = 'none';
+                confetti.style.animation = `fall ${Math.random() * 3 + 2}s linear forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                setTimeout(() => confetti.remove(), 5000);
+            }, i * 100);
+        }
+    });
+    
+    // Add CSS animation
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes fall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+{% endblock %}

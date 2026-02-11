@@ -1,0 +1,36 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Article {{ id }} - Blog - Art Museum{% endblock %}
+
+{% block body %}
+    <section class="banner-area relative" id="home">    
+        <div class="overlay overlay-bg"></div>
+        <div class="container">
+            <div class="row d-flex align-items-center justify-content-center">
+                <div class="about-content col-lg-12">
+                    <h1 class="text-white">
+                        Article {{ id }}                
+                    </h1>    
+                    <p class="text-white link-nav">
+                        <a href="{{ path('home') }}">Home</a>  
+                        <span class="lnr lnr-arrow-right"></span>  
+                        <a href="{{ path('blog') }}">Blog</a>
+                        <span class="lnr lnr-arrow-right"></span>
+                        <a href="{{ path('blog_single', {id: id}) }}">Article {{ id }}</a>
+                    </p>
+                </div>                                            
+            </div>
+        </div>
+    </section>
+
+    <div class="container mt-5">
+        <div class="row">
+            <div class="col-lg-8">
+                <h2>Article {{ id }} - Page en construction</h2>
+                <p>Cette page affichera bientôt le contenu de l'article {{ id }}.</p>
+                <p>Pour l'instant, c'est une page de démonstration.</p>
+                <a href="{{ path('blog') }}" class="primary-btn text-uppercase">Retour au Blog</a>
+            </div>
+        </div>
+    </div>
+{% endblock %}

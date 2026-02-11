@@ -1,0 +1,1104 @@
+{% extends 'backoffice/base.html.twig' %}
+
+{% block title %}MyFancasy || Gallery Analytics{% endblock %}
+
+{% block page_title %}Gallery Dashboard{% endblock %}
+
+{% block breadcrumb %}
+    <li class="breadcrumb-item">Gallery Analytics</li>
+{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        :root {
+            /* Palette inspirée de Victoria Rose Park - tons neutres élégants */
+            --color-cream: #FAF7F2;
+            --color-ivory: #F8F5ED;
+            --color-sand: #E8E2D6;
+            --color-taupe: #D8D0C1;
+            --color-clay: #C4B8A5;
+            --color-sage: #A8B2A1;
+            --color-moss: #8A9B7E;
+            --color-charcoal: #3C3C3C;
+            --color-ink: #1A1A1A;
+            --color-gold: #B89B6A;
+            
+            /* Accents subtils */
+            --accent-rose: #E8C4C4;
+            --accent-sky: #B8D4E8;
+            --accent-lavender: #D8CEE8;
+            
+            /* Dégradés doux */
+            --gradient-subtle: linear-gradient(135deg, var(--color-cream) 0%, var(--color-ivory) 100%);
+            --gradient-artistic: linear-gradient(135deg, var(--color-sand) 0%, var(--color-taupe) 100%);
+            --gradient-nature: linear-gradient(135deg, var(--color-sage) 0%, var(--color-moss) 100%);
+        }
+
+        /* Styles généraux */
+        body {
+            background: var(--color-cream);
+            color: var(--color-charcoal);
+            font-family: 'Montserrat', 'Segoe UI', sans-serif;
+        }
+
+        .page-title {
+            color: var(--color-ink);
+            font-weight: 300;
+            letter-spacing: -0.5px;
+            position: relative;
+            padding-bottom: 1rem;
+            margin-bottom: 2rem;
+            font-size: 1.8rem;
+        }
+
+        .page-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 60px;
+            height: 2px;
+            background: var(--color-gold);
+        }
+
+        /* Cartes élégantes avec effet papier aquarelle */
+        .card {
+            background: white;
+            border: 1px solid var(--color-sand);
+            border-radius: 8px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 1.5rem;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+
+        .card-header {
+            background: linear-gradient(90deg, var(--color-cream) 0%, white 100%);
+            border-bottom: 1px solid var(--color-sand);
+            padding: 1.25rem 1.5rem;
+        }
+
+        .card-title {
+            color: var(--color-ink);
+            font-weight: 400;
+            font-size: 1.1rem;
+            letter-spacing: 0.3px;
+            position: relative;
+        }
+
+        /* Boutons élégants */
+        .btn {
+            border-radius: 4px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            transition: all 0.3s ease;
+            padding: 0.5rem 1.25rem;
+            border: 1px solid transparent;
+        }
+
+        .btn-primary {
+            background: var(--color-ink);
+            border-color: var(--color-ink);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--color-charcoal);
+            border-color: var(--color-charcoal);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(60, 60, 60, 0.15);
+        }
+
+        .btn-light-brand {
+            background: transparent;
+            border: 1px solid var(--color-taupe);
+            color: var(--color-ink);
+        }
+
+        .btn-light-brand:hover {
+            background: var(--color-ink);
+            border-color: var(--color-ink);
+            color: white;
+        }
+
+        /* Cartes de statistiques miniatures */
+        .card.stretch-full.border-dashed {
+            background: white;
+            border: 2px dashed var(--color-sand);
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+
+        .card.stretch-full.border-dashed:hover {
+            border-color: var(--color-gold);
+            background: var(--color-cream);
+        }
+
+        /* Icônes stylisées */
+        .bi-images, .bi-upload, .bi-eye, .bi-heart, .bi-chat, .bi-share {
+            position: relative;
+            display: inline-block;
+            transition: transform 0.3s ease;
+        }
+
+        .card.stretch-full.border-dashed:hover .bi {
+            transform: scale(1.1);
+        }
+
+        /* Tableaux élégants */
+        .table {
+            background: transparent;
+            color: var(--color-charcoal);
+        }
+
+        .table-hover tbody tr:hover {
+            background: rgba(232, 226, 214, 0.1);
+        }
+
+        .table thead th {
+            border-bottom: 2px solid var(--color-sand);
+            color: var(--color-ink);
+            font-weight: 500;
+            text-transform: uppercase;
+            font-size: 0.75rem;
+            letter-spacing: 1px;
+            padding: 1rem 1.25rem;
+        }
+
+        .table tbody td {
+            border-color: var(--color-sand);
+            padding: 1rem 1.25rem;
+            vertical-align: middle;
+        }
+
+        /* Barres de progression subtiles */
+        .progress {
+            background: var(--color-sand);
+            border-radius: 4px;
+            overflow: hidden;
+            height: 6px;
+        }
+
+        .progress-bar {
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Métriques typographiques */
+        .metric-value {
+            font-size: 2rem;
+            font-weight: 300;
+            color: var(--color-ink);
+            line-height: 1;
+            margin: 0.5rem 0;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .metric-change {
+            font-size: 0.85rem;
+            font-weight: 500;
+            padding: 0.2rem 0.6rem;
+            border-radius: 12px;
+            display: inline-block;
+        }
+
+        .metric-change.positive {
+            background: rgba(138, 155, 126, 0.1);
+            color: var(--color-moss);
+        }
+
+        .metric-change.negative {
+            background: rgba(184, 155, 106, 0.1);
+            color: var(--color-gold);
+        }
+
+        /* Artistes vedettes - style galerie */
+        .featured-artist-1, .featured-artist-2, .featured-artist-3, .featured-artist-4 {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            margin: 0 auto;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            background: var(--gradient-artistic);
+        }
+
+        .featured-artist-1::before {
+            content: '🎨';
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .featured-artist-2::before {
+            content: '✏️';
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .featured-artist-3::before {
+            content: '🖌️';
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        .featured-artist-4::before {
+            content: '📐';
+            font-size: 1.8rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+        }
+
+        /* Graphiques placeholders artistiques */
+        #gallery-visitors-chart,
+        #upload-analytics-chart,
+        #community-activity-chart,
+        #engagement-rate,
+        #view-time,
+        #artist-growth,
+        #community-posts {
+            min-height: 180px;
+            background: linear-gradient(45deg, var(--color-cream), white);
+            border-radius: 4px;
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--color-clay);
+            font-style: italic;
+            font-size: 0.9rem;
+            border: 1px dashed var(--color-sand);
+        }
+
+        #gallery-visitors-chart::before {
+            content: 'Visitors Trend';
+        }
+
+        #upload-analytics-chart::before {
+            content: 'Upload Analytics';
+        }
+
+        #community-activity-chart::before {
+            content: 'Community Activity';
+        }
+
+        #engagement-rate::before {
+            content: 'Engagement Metrics';
+        }
+
+        #view-time::before {
+            content: 'View Time Analysis';
+        }
+
+        #artist-growth::before {
+            content: 'Artist Growth';
+        }
+
+        #community-posts::before {
+            content: 'Community Posts';
+        }
+
+        /* Pagination minimaliste */
+        .pagination-common-style {
+            justify-content: center;
+        }
+
+        .pagination-common-style li a {
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            color: var(--color-charcoal);
+            font-weight: 400;
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .pagination-common-style li a:hover,
+        .pagination-common-style li a.active {
+            background: var(--color-ink);
+            color: white;
+            border-color: var(--color-ink);
+        }
+
+        /* Badges artistiques */
+        .badge {
+            border-radius: 12px;
+            padding: 0.25rem 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+            font-size: 0.75rem;
+        }
+
+        .badge.bg-soft-info {
+            background: rgba(184, 212, 232, 0.2);
+            color: var(--accent-sky);
+        }
+
+        .badge.bg-soft-success {
+            background: rgba(138, 155, 126, 0.2);
+            color: var(--color-moss);
+        }
+
+        .badge.bg-soft-teal {
+            background: rgba(168, 178, 161, 0.2);
+            color: var(--color-sage);
+        }
+
+        .badge.bg-soft-danger {
+            background: rgba(232, 196, 196, 0.2);
+            color: var(--accent-rose);
+        }
+
+        .badge.bg-soft-primary {
+            background: rgba(184, 155, 106, 0.2);
+            color: var(--color-gold);
+        }
+
+        /* En-tête avec actions */
+        .card-header-action .card-header-btn a {
+            width: 26px;
+            height: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: all 0.3s ease;
+            color: var(--color-clay);
+        }
+
+        .card-header-action .card-header-btn a:hover {
+            background: var(--color-cream);
+            color: var(--color-ink);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .card-title {
+                font-size: 1rem;
+            }
+            
+            .btn {
+                padding: 0.4rem 1rem;
+                font-size: 0.85rem;
+            }
+            
+            .table-responsive {
+                font-size: 0.85rem;
+            }
+            
+            .metric-value {
+                font-size: 1.7rem;
+            }
+        }
+
+        /* Animations subtiles */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in-up {
+            animation: fadeInUp 0.5s ease-out;
+        }
+
+        /* Effet de hover sur les lignes de tableau */
+        .table-hover tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .table-hover tbody tr:hover {
+            background: var(--color-cream);
+        }
+
+        /* Couleurs personnalisées pour les textes */
+        .text-primary { color: var(--color-gold) !important; }
+        .text-warning { color: var(--color-clay) !important; }
+        .text-success { color: var(--color-moss) !important; }
+        .text-info { color: var(--accent-sky) !important; }
+        .text-danger { color: var(--accent-rose) !important; }
+        .text-teal { color: var(--color-sage) !important; }
+        .text-indigo { color: var(--accent-lavender) !important; }
+        .text-dark { color: var(--color-ink) !important; }
+        .text-muted { color: var(--color-clay) !important; }
+        
+        /* Couleurs de fond personnalisées */
+        .bg-primary { background-color: var(--color-gold) !important; }
+        .bg-warning { background-color: var(--color-clay) !important; }
+        .bg-success { background-color: var(--color-moss) !important; }
+        .bg-info { background-color: var(--accent-sky) !important; }
+        .bg-danger { background-color: var(--accent-rose) !important; }
+        .bg-teal { background-color: var(--color-sage) !important; }
+
+        /* Section de stats principales avec fond artistique */
+        .stats-main-section {
+            background: linear-gradient(135deg, var(--color-cream) 0%, var(--color-ivory) 100%);
+            border-radius: 8px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid var(--color-sand);
+        }
+
+        /* Cartes de métriques avec bordure accent */
+        .metrics-card {
+            border-top: 3px solid var(--color-gold);
+        }
+
+        /* Section Featured Artists avec fond subtil */
+        .featured-artists-section {
+            background: linear-gradient(135deg, white 0%, var(--color-cream) 100%);
+        }
+
+        /* Header de table avec effet de papier */
+        .table-header-paper {
+            background: linear-gradient(90deg, var(--color-cream) 0%, white 100%);
+            border-bottom: 2px solid var(--color-gold);
+        }
+    </style>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Playfair+Display:wght@300;400&display=swap" rel="stylesheet">
+{% endblock %}
+
+{% block content %}
+    <div class="row">
+        <!-- [Artwork Stats] start -->
+        <div class="col-12">
+            <div class="stats-main-section fade-in-up">
+                <div class="card-body p-0">
+                    <div class="hstack justify-content-between mb-4">
+                        <div>
+                            <h5 class="mb-1">Artwork Reports</h5>
+                            <span class="fs-12 text-muted">Gallery Performance Overview</span>
+                        </div>
+                        <a href="javascript:void(0);" class="btn btn-light-brand">View All</a>
+                    </div>
+                    <div class="row">
+                        {% set stats = [
+                            {icon: 'bi-images', value: '5,545', label: 'Total Artworks', color: 'primary'},
+                            {icon: 'bi-upload', value: '2,500', label: 'Uploads This Month', color: 'warning'},
+                            {icon: 'bi-eye', value: '203,354', label: 'Total Views', color: 'success'},
+                            {icon: 'bi-heart', value: '12,422', label: 'Total Likes', color: 'indigo'},
+                            {icon: 'bi-chat', value: '6,248', label: 'Comments', color: 'teal'},
+                            {icon: 'bi-share', value: '2,047', label: 'Shares', color: 'danger'}
+                        ] %}
+                        
+                        {% for stat in stats %}
+                        <div class="col-xxl-2 col-lg-4 col-md-6 mb-3">
+                            <div class="card stretch stretch-full border border-dashed border-gray-5 stats-mini-card">
+                                <div class="card-body rounded-3 text-center">
+                                    <i class="bi {{ stat.icon }} fs-3 text-{{ stat.color }} mb-3"></i>
+                                    <div class="fs-4 fw-bolder text-dark mt-2 mb-1">{{ stat.value }}</div>
+                                    <p class="fs-12 fw-medium text-muted text-spacing-1 mb-0 text-truncate-1-line">{{ stat.label }}</p>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- [Artwork Stats] end -->
+        
+        <!-- [Visitors Overview] start -->
+        <div class="col-xxl-8">
+            <div class="card stretch stretch-full fade-in-up">
+                <div class="card-header">
+                    <h5 class="card-title">Gallery Visitors</h5>
+                    <div class="card-header-action">
+                        <div class="card-header-btn">
+                            <div data-bs-toggle="tooltip" title="Collapse/Expand">
+                                <a href="#" class="avatar-text avatar-xs bg-gray-300" data-bs-toggle="collapse"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Delete">
+                                <a href="#" class="avatar-text avatar-xs bg-danger" data-bs-toggle="remove"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Refresh">
+                                <a href="#" class="avatar-text avatar-xs bg-warning" data-bs-toggle="refresh"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Maximize/Minimize">
+                                <a href="#" class="avatar-text avatar-xs bg-success" data-bs-toggle="expand"> </a>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <a href="#" class="avatar-text avatar-sm" data-bs-toggle="dropdown" data-bs-offset="25, 25">
+                                <div data-bs-toggle="tooltip" title="Options">
+                                    <i class="feather-more-vertical"></i>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-at-sign"></i>New Report</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-calendar"></i>Schedule</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-bell"></i>Notifications</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-trash-2"></i>Clear Data</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-settings"></i>Settings</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-life-buoy"></i>Help</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body custom-card-action">
+                    <div id="gallery-visitors-chart"></div>
+                </div>
+            </div>
+        </div>
+        <!-- [Visitors Overview] end -->
+        
+        <!-- [Art Categories] start -->
+        <div class="col-xxl-4">
+            <div class="card stretch stretch-full fade-in-up">
+                <div class="card-header">
+                    <h5 class="card-title">Art Categories</h5>
+                    <div class="card-header-action">
+                        <div class="card-header-btn">
+                            <div data-bs-toggle="tooltip" title="Collapse/Expand">
+                                <a href="#" class="avatar-text avatar-xs bg-gray-300" data-bs-toggle="collapse"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Delete">
+                                <a href="#" class="avatar-text avatar-xs bg-danger" data-bs-toggle="remove"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Refresh">
+                                <a href="#" class="avatar-text avatar-xs bg-warning" data-bs-toggle="refresh"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Maximize/Minimize">
+                                <a href="#" class="avatar-text avatar-xs bg-success" data-bs-toggle="expand"> </a>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <a href="#" class="avatar-text avatar-sm" data-bs-toggle="dropdown" data-bs-offset="25, 25">
+                                <div data-bs-toggle="tooltip" title="Options">
+                                    <i class="feather-more-vertical"></i>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-at-sign"></i>New Category</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-calendar"></i>Trending</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-bell"></i>Alerts</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-trash-2"></i>Remove</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-settings"></i>Manage</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-life-buoy"></i>Guide</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body custom-card-action p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <tbody>
+                                {% set categories = [
+                                    {icon: 'bi-palette', name: 'Digital Art', percent: 45, color: 'primary'},
+                                    {icon: 'bi-brush', name: 'Traditional', percent: 28, color: 'warning'},
+                                    {icon: 'bi-stars', name: 'Fantasy', percent: 65, color: 'info'},
+                                    {icon: 'bi-dragon', name: 'Mythical', percent: 52, color: 'success'},
+                                    {icon: 'bi-tree', name: 'Landscapes', percent: 38, color: 'teal'},
+                                    {icon: 'bi-person', name: 'Characters', percent: 72, color: 'danger'},
+                                    {icon: 'bi-plus-circle', name: 'Other Categories', percent: 15, color: 'dark'}
+                                ] %}
+                                
+                                {% for category in categories %}
+                                <tr>
+                                    <td>
+                                        <a href="javascript:void(0);" class="d-flex align-items-center">
+                                            <i class="bi {{ category.icon }} fs-16 text-{{ category.color }} me-3"></i>
+                                            <span>{{ category.name }}</span>
+                                        </a>
+                                    </td>
+                                    <td>
+                                        <span class="text-end d-flex align-items-center m-0">
+                                            <span class="me-3 fs-12">{{ category.percent }}%</span>
+                                            <span class="progress w-100 ht-5">
+                                                <span class="progress-bar bg-{{ category.color }}" style="width: {{ category.percent }}%"></span>
+                                            </span>
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+                <a href="javascript:void(0);" class="card-footer fs-11 fw-bold text-uppercase text-center py-3">View All Categories</a>
+            </div>
+        </div>
+        <!-- [Art Categories] end -->
+        
+        <!-- [Performance Metrics] start -->
+        {% set metrics = [
+            {title: 'Engagement Rate', value: '78.65', unit: '%', change: '+22.85%', trend: 'positive', prev: '18.49%', chart: 'engagement-rate'},
+            {title: 'Avg View Time', value: '4.32', unit: 'min', change: '+1:47', trend: 'positive', prev: '2:45', chart: 'view-time'},
+            {title: 'Artist Growth', value: '267', unit: '', change: '+124', trend: 'positive', prev: '143', chart: 'artist-growth'},
+            {title: 'Community Posts', value: '532', unit: '', change: '+210', trend: 'positive', prev: '322', chart: 'community-posts'}
+        ] %}
+        
+        {% for metric in metrics %}
+        <div class="col-xxl-3 col-md-6">
+            <div class="card stretch stretch-full fade-in-up metrics-card">
+                <div class="card-body p-0">
+                    <div class="d-flex justify-content-between p-4">
+                        <div>
+                            <div class="fw-bold mb-2 text-dark text-truncate-1-line">{{ metric.title }}</div>
+                            <div class="fs-11 text-muted">VS {{ metric.prev }} (Prev)</div>
+                        </div>
+                        <div class="text-end">
+                            <div class="metric-value"><span class="counter">{{ metric.value }}</span>{{ metric.unit }}</div>
+                            <div class="metric-change {{ metric.trend }}">{{ metric.change }}</div>
+                        </div>
+                    </div>
+                    <div id="{{ metric.chart }}"></div>
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        <!-- [Performance Metrics] end -->
+        
+        <!-- [Featured Artists] start -->
+        <div class="col-xxl-4">
+            <div class="card stretch stretch-full fade-in-up featured-artists-section">
+                <div class="card-header">
+                    <h5 class="card-title">Featured Artists</h5>
+                    <div class="card-header-action">
+                        <div class="card-header-btn">
+                            <div data-bs-toggle="tooltip" title="Delete">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-danger" data-bs-toggle="remove"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Refresh">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-warning" data-bs-toggle="refresh"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Maximize/Minimize">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-success" data-bs-toggle="expand"> </a>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <a href="javascript:void(0);" class="avatar-text avatar-sm" data-bs-toggle="dropdown" data-bs-offset="25, 25">
+                                <div data-bs-toggle="tooltip" title="Options">
+                                    <i class="feather-more-vertical"></i>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-at-sign"></i>Add Artist</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-calendar"></i>Schedule Feature</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-bell"></i>Notifications</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-trash-2"></i>Remove</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-settings"></i>Settings</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-life-buoy"></i>Guidelines</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body custom-card-action">
+                    <div class="row g-4">
+                        {% set artists = [
+                            {name: 'Aether Dreams', artworks: '245 Artworks', class: 'featured-artist-1'},
+                            {name: 'Celestial Brush', artworks: '189 Artworks', class: 'featured-artist-2'},
+                            {name: 'Myth Weaver', artworks: '312 Artworks', class: 'featured-artist-3'},
+                            {name: 'Dragon\'s Palette', artworks: '156 Artworks', class: 'featured-artist-4'}
+                        ] %}
+                        
+                        {% for artist in artists %}
+                        <div class="col-sm-6">
+                            <div class="px-4 py-3 text-center border border-dashed rounded-3" style="border-color: var(--color-sand);">
+                                <div class="mx-auto mb-3">
+                                    <div class="{{ artist.class }}"></div>
+                                </div>
+                                <h2 class="fs-13 tx-spacing-1 mb-2">{{ artist.name }}</h2>
+                                <div class="fs-11 text-muted text-truncate-1-line">{{ artist.artworks }}</div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="card-footer">
+                    <a href="javascript:void(0);" class="btn btn-primary w-100">Manage Artists</a>
+                </div>
+            </div>
+        </div>
+        <!-- [Featured Artists] end -->
+        
+        <!-- [Upload Analytics] start -->
+        <div class="col-xxl-8">
+            <div class="card stretch stretch-full fade-in-up">
+                <div class="card-header">
+                    <h5 class="card-title">Upload Analytics</h5>
+                    <div class="card-header-action">
+                        <div class="card-header-btn">
+                            <div data-bs-toggle="tooltip" title="Collapse/Expand">
+                                <a href="#" class="avatar-text avatar-xs bg-gray-300" data-bs-toggle="collapse"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Delete">
+                                <a href="#" class="avatar-text avatar-xs bg-danger" data-bs-toggle="remove"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Refresh">
+                                <a href="#" class="avatar-text avatar-xs bg-warning" data-bs-toggle="refresh"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Maximize/Minimize">
+                                <a href="#" class="avatar-text avatar-xs bg-success" data-bs-toggle="expand"> </a>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <a href="#" class="avatar-text avatar-sm" data-bs-toggle="dropdown" data-bs-offset="25, 25">
+                                <div data-bs-toggle="tooltip" title="Options">
+                                    <i class="feather-more-vertical"></i>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-at-sign"></i>New Analytics</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-calendar"></i>Time Range</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-bell"></i>Alerts</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-trash-2"></i>Clear</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-settings"></i>Settings</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-life-buoy"></i>Help</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body custom-card-action p-0">
+                    <div id="upload-analytics-chart"></div>
+                </div>
+                <div class="card-footer">
+                    <div class="row g-4">
+                        {% set uploadStats = [
+                            {label: 'Daily Uploads', value: '156', percent: 81, color: 'primary'},
+                            {label: 'Weekly Growth', value: '42.75%', percent: 82, color: 'success'},
+                            {label: 'Monthly Total', value: '3,248', percent: 68, color: 'danger'},
+                            {label: 'Approval Rate', value: '96.68%', percent: 75, color: 'dark'}
+                        ] %}
+                        
+                        {% for stat in uploadStats %}
+                        <div class="col-lg-3">
+                            <div class="p-3 border border-dashed rounded" style="border-color: var(--color-sand);">
+                                <div class="fs-12 text-muted mb-1">{{ stat.label }}</div>
+                                <h6 class="fw-bold text-dark">{{ stat.value }}</h6>
+                                <div class="progress mt-2 ht-3">
+                                    <div class="progress-bar bg-{{ stat.color }}" role="progressbar" style="width: {{ stat.percent }}%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- [Upload Analytics] end -->
+        
+        <!-- [Recent Uploads] start -->
+        <div class="col-xxl-8">
+            <div class="card stretch stretch-full fade-in-up">
+                <div class="card-header table-header-paper">
+                    <h5 class="card-title">Recent Uploads</h5>
+                    <div class="card-header-action">
+                        <div class="card-header-btn">
+                            <div data-bs-toggle="tooltip" title="Delete">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-danger" data-bs-toggle="remove"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Refresh">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-warning" data-bs-toggle="refresh"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Maximize/Minimize">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-success" data-bs-toggle="expand"> </a>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <a href="javascript:void(0);" class="avatar-text avatar-sm" data-bs-toggle="dropdown" data-bs-offset="25, 25">
+                                <div data-bs-toggle="tooltip" title="Options">
+                                    <i class="feather-more-vertical"></i>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-at-sign"></i>New Upload</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-calendar"></i>Schedule</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-bell"></i>Notifications</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-trash-2"></i>Remove</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-settings"></i>Settings</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-life-buoy"></i>Help</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body custom-card-action p-0">
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th scope="col" class="ps-4">Artwork</th>
+                                    <th scope="col">Artist</th>
+                                    <th scope="col">Category</th>
+                                    <th scope="col">Upload Date</th>
+                                    <th scope="col" class="text-end pe-4">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% set recentUploads = [
+                                    {artwork: 'Floating City', artist: 'Aether Dreams', category: 'Fantasy', date: '2024-01-15'},
+                                    {artwork: 'Dragon\'s Keep', artist: 'Myth Weaver', category: 'Mythical', date: '2024-01-14'},
+                                    {artwork: 'Enchanted Forest', artist: 'Celestial Brush', category: 'Landscapes', date: '2024-01-13'},
+                                    {artwork: 'Mystic Warrior', artist: 'Dragon\'s Palette', category: 'Characters', date: '2024-01-12'},
+                                    {artwork: 'Starlight Portal', artist: 'Aether Dreams', category: 'Digital Art', date: '2024-01-11'}
+                                ] %}
+                                
+                                {% for upload in recentUploads %}
+                                <tr>
+                                    <td class="ps-4">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar-sm me-3">
+                                                <div class="avatar-title bg-light rounded" style="background: var(--color-cream);">
+                                                    <i class="bi bi-image text-primary"></i>
+                                                </div>
+                                            </div>
+                                            <div>
+                                                <h6 class="mb-0">{{ upload.artwork }}</h6>
+                                                <small class="text-muted">ID: {{ 1000 + loop.index }}</small>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td>{{ upload.artist }}</td>
+                                    <td>
+                                        <span class="badge bg-soft-{{ 
+                                            upload.category == 'Fantasy' ? 'info' : 
+                                            upload.category == 'Mythical' ? 'success' : 
+                                            upload.category == 'Landscapes' ? 'teal' : 
+                                            upload.category == 'Characters' ? 'danger' : 
+                                            'primary' 
+                                        }}">
+                                            {{ upload.category }}
+                                        </span>
+                                    </td>
+                                    <td>{{ upload.date }}</td>
+                                    <td class="text-end pe-4">
+                                        <div class="btn-group">
+                                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="tooltip" title="View">
+                                                <i class="bi bi-eye"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-success" data-bs-toggle="tooltip" title="Approve">
+                                                <i class="bi bi-check-lg"></i>
+                                            </button>
+                                            <button type="button" class="btn btn-sm btn-outline-danger" data-bs-toggle="tooltip" title="Reject">
+                                                <i class="bi bi-x-lg"></i>
+                                            </button>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="card-footer">
+                        <ul class="list-unstyled d-flex align-items-center gap-2 mb-0 pagination-common-style">
+                            <li>
+                                <a href="javascript:void(0);"><i class="bi bi-arrow-left"></i></a>
+                            </li>
+                            <li><a href="javascript:void(0);" class="active">1</a></li>
+                            <li><a href="javascript:void(0);">2</a></li>
+                            <li>
+                                <a href="javascript:void(0);"><i class="bi bi-dot"></i></a>
+                            </li>
+                            <li><a href="javascript:void(0);">8</a></li>
+                            <li><a href="javascript:void(0);">9</a></li>
+                            <li>
+                                <a href="javascript:void(0);"><i class="bi bi-arrow-right"></i></a>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- [Recent Uploads] end -->
+        
+        <!-- [Community Activity] start -->
+        <div class="col-xxl-4">
+            <div class="card stretch stretch-full fade-in-up">
+                <div class="card-header">
+                    <h5 class="card-title">Community Activity</h5>
+                    <div class="card-header-action">
+                        <div class="card-header-btn">
+                            <div data-bs-toggle="tooltip" title="Delete">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-danger" data-bs-toggle="remove"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Refresh">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-warning" data-bs-toggle="refresh"> </a>
+                            </div>
+                            <div data-bs-toggle="tooltip" title="Maximize/Minimize">
+                                <a href="javascript:void(0);" class="avatar-text avatar-xs bg-success" data-bs-toggle="expand"> </a>
+                            </div>
+                        </div>
+                        <div class="dropdown">
+                            <a href="javascript:void(0);" class="avatar-text avatar-sm" data-bs-toggle="dropdown" data-bs-offset="25, 25">
+                                <div data-bs-toggle="tooltip" title="Options">
+                                    <i class="feather-more-vertical"></i>
+                                </div>
+                            </a>
+                            <div class="dropdown-menu dropdown-menu-end">
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-at-sign"></i>New Event</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-calendar"></i>Calendar</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-bell"></i>Notifications</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-trash-2"></i>Clear</a>
+                                <div class="dropdown-divider"></div>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-settings"></i>Settings</a>
+                                <a href="javascript:void(0);" class="dropdown-item"><i class="feather-life-buoy"></i>Community Guide</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div id="community-activity-chart"></div>
+                </div>
+                <a href="javascript:void(0);" class="card-footer fs-11 fw-bold text-uppercase text-center py-3">View Community</a>
+            </div>
+        </div>
+        <!-- [Community Activity] end -->
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Animation des compteurs
+            const counters = document.querySelectorAll('.counter');
+            counters.forEach(counter => {
+                const target = parseFloat(counter.textContent);
+                const duration = 1500;
+                const increment = target / (duration / 16);
+                let current = 0;
+                
+                const updateCounter = () => {
+                    current += increment;
+                    if (current < target) {
+                        counter.textContent = Math.floor(current);
+                        setTimeout(updateCounter, 16);
+                    } else {
+                        counter.textContent = target;
+                    }
+                };
+                
+                // Déclencher l'animation quand l'élément est visible
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            updateCounter();
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.3 });
+                
+                observer.observe(counter.closest('.card'));
+            });
+
+            // Animation des barres de progression
+            const progressBars = document.querySelectorAll('.progress-bar');
+            progressBars.forEach(bar => {
+                const observer = new IntersectionObserver((entries) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const width = bar.style.width;
+                            bar.style.width = '0%';
+                            setTimeout(() => {
+                                bar.style.width = width;
+                                bar.style.transition = 'width 1.2s cubic-bezier(0.4, 0, 0.2, 1)';
+                            }, 200);
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.3 });
+                
+                observer.observe(bar);
+            });
+
+            // Tooltips Bootstrap
+            const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+            tooltipTriggerList.map(function (tooltipTriggerEl) {
+                return new bootstrap.Tooltip(tooltipTriggerEl, {
+                    delay: {show: 300, hide: 100}
+                });
+            });
+
+            // Animation au hover des cartes
+            const cards = document.querySelectorAll('.card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transition = 'all 0.3s ease';
+                });
+            });
+
+            // Mise à jour périodique des stats (simulée)
+            function updateStats() {
+                const stats = document.querySelectorAll('.stats-mini-card .fs-4');
+                stats.forEach(stat => {
+                    const current = parseInt(stat.textContent.replace(/,/g, ''));
+                    const change = Math.floor(Math.random() * 50) - 10;
+                    const newValue = Math.max(0, current + change);
+                    
+                    // Animation de mise à jour
+                    stat.style.transform = 'scale(1.05)';
+                    stat.style.color = '#B89B6A';
+                    setTimeout(() => {
+                        stat.textContent = newValue.toLocaleString();
+                        stat.style.transform = 'scale(1)';
+                        stat.style.color = '';
+                        stat.style.transition = 'all 0.3s ease';
+                    }, 300);
+                });
+            }
+
+            // Mettre à jour les stats toutes les 60 secondes
+            setInterval(updateStats, 60000);
+
+            // Effet de parallaxe sur les cartes au scroll
+            let ticking = false;
+            window.addEventListener('scroll', function() {
+                if (!ticking) {
+                    window.requestAnimationFrame(function() {
+                        const scrolled = window.pageYOffset;
+                        const cards = document.querySelectorAll('.fade-in-up');
+                        
+                        cards.forEach(card => {
+                            const cardTop = card.getBoundingClientRect().top;
+                            const cardHeight = card.offsetHeight;
+                            
+                            if (cardTop < window.innerHeight && cardTop > -cardHeight) {
+                                const speed = 0.3;
+                                const yPos = -(scrolled * speed);
+                                card.style.transform = `translateY(${yPos}px)`;
+                            }
+                        });
+                        
+                        ticking = false;
+                    });
+                    
+                    ticking = true;
+                }
+            });
+        });
+    </script>
+{% endblock %}

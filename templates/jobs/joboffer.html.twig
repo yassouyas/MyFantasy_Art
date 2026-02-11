@@ -1,0 +1,485 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Application Successful - MyFantasy Community{% endblock %}
+
+{% block body %}
+<div class="apply-success-page">
+    <div class="success-container">
+        <div class="success-content fairy-card">
+            <div class="success-header">
+                <div class="success-icon">
+                    <i class="fas fa-wand-sparkles"></i>
+                </div>
+                <h1 class="fairy-title">Application Cast! ✨</h1>
+                <p class="success-subtitle">Your magical application has been delivered</p>
+            </div>
+            
+            <div class="job-preview">
+                <div class="preview-image">
+                    <img src="{{ job.image is defined and job.image ? job.image : 'https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-1.2.1&auto=format&fit=crop&w=600&q=80' }}" alt="{{ jobTitle }}">
+                    <div class="preview-overlay">
+                        <h3>{{ jobTitle }}</h3>
+                        <p>{{ company }}</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="success-message">
+                <div class="message-box">
+                    <i class="fas fa-envelope-open-text"></i>
+                    <h3>Application Sent Successfully!</h3>
+                    <p>Your application for <strong>{{ jobTitle }}</strong> at <strong>{{ company }}</strong> has been magically delivered to the recruiter.</p>
+                </div>
+            </div>
+            
+            <div class="next-steps">
+                <h3><i class="fas fa-magic"></i> What happens next?</h3>
+                <div class="steps-grid">
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="fas fa-eye"></i>
+                        </div>
+                        <h4>Review</h4>
+                        <p>The recruiter will review your magical portfolio</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="fas fa-comments"></i>
+                        </div>
+                        <h4>Contact</h4>
+                        <p>You may be contacted for a magical interview</p>
+                    </div>
+                    <div class="step">
+                        <div class="step-icon">
+                            <i class="fas fa-envelope"></i>
+                        </div>
+                        <h4>Updates</h4>
+                        <p>Check your email for mystical updates</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="success-actions">
+                <a href="{{ path('jobs') }}" class="action-btn primary">
+                    <i class="fas fa-briefcase"></i> Find More Magic
+                </a>
+                <a href="{{ path('home') }}" class="action-btn secondary">
+                    <i class="fas fa-home"></i> Return to Realm
+                </a>
+            </div>
+            
+            <div class="success-tip">
+                <i class="fas fa-lightbulb"></i>
+                <p><strong>Pro Tip:</strong> Keep your portfolio updated with your latest magical creations!</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .apply-success-page {
+        min-height: 100vh;
+        background: linear-gradient(135deg, 
+            rgba(26, 10, 42, 0.95), 
+            rgba(42, 29, 10, 0.9));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 40px 20px;
+    }
+    
+    .success-container {
+        max-width: 800px;
+        width: 100%;
+    }
+    
+    .success-content {
+        background: rgba(42, 29, 10, 0.4);
+        backdrop-filter: blur(20px);
+        border-radius: 30px;
+        padding: 50px;
+        border: 2px solid rgba(212, 160, 69, 0.3);
+        box-shadow: 
+            0 20px 50px rgba(0, 0, 0, 0.4),
+            0 0 100px rgba(184, 165, 243, 0.1);
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+    }
+    
+    .success-content::before {
+        content: '';
+        position: absolute;
+        top: -50%;
+        left: -50%;
+        right: -50%;
+        bottom: -50%;
+        background: radial-gradient(circle, rgba(212, 160, 69, 0.1) 0%, transparent 70%);
+        z-index: -1;
+        animation: pulseGlow 4s ease-in-out infinite;
+    }
+    
+    @keyframes pulseGlow {
+        0%, 100% { opacity: 0.3; transform: scale(1); }
+        50% { opacity: 0.6; transform: scale(1.1); }
+    }
+    
+    .success-header {
+        margin-bottom: 40px;
+    }
+    
+    .success-icon {
+        font-size: 5rem;
+        color: var(--primary-gold);
+        margin-bottom: 20px;
+        animation: float 3s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+        0%, 100% { transform: translateY(0) rotate(0deg); }
+        50% { transform: translateY(-20px) rotate(10deg); }
+    }
+    
+    .success-header .fairy-title {
+        font-size: 3rem;
+        margin-bottom: 15px;
+        background: linear-gradient(45deg, var(--primary-gold), var(--primary-purple), #5CDB95);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        background-clip: text;
+        background-size: 200% 100%;
+        animation: gradientShift 3s ease infinite;
+    }
+    
+    @keyframes gradientShift {
+        0%, 100% { background-position: 0% 50%; }
+        50% { background-position: 100% 50%; }
+    }
+    
+    .success-subtitle {
+        color: rgba(245, 241, 232, 0.8);
+        font-size: 1.2rem;
+        margin-bottom: 10px;
+    }
+    
+    .job-preview {
+        margin-bottom: 40px;
+    }
+    
+    .preview-image {
+        position: relative;
+        height: 200px;
+        border-radius: 20px;
+        overflow: hidden;
+        border: 3px solid rgba(212, 160, 69, 0.4);
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .preview-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        filter: brightness(0.9) saturate(1.2);
+    }
+    
+    .preview-overlay {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: linear-gradient(to top, rgba(26, 10, 42, 0.9), transparent);
+        padding: 30px 20px 20px;
+        text-align: left;
+    }
+    
+    .preview-overlay h3 {
+        color: var(--primary-gold);
+        font-family: 'Cinzel', serif;
+        font-size: 1.5rem;
+        margin-bottom: 5px;
+    }
+    
+    .preview-overlay p {
+        color: var(--primary-purple);
+        font-size: 1.1rem;
+        margin: 0;
+    }
+    
+    .success-message {
+        margin-bottom: 40px;
+    }
+    
+    .message-box {
+        background: rgba(26, 10, 42, 0.5);
+        border-radius: 20px;
+        padding: 30px;
+        border: 1px solid rgba(184, 165, 243, 0.3);
+        text-align: center;
+    }
+    
+    .message-box i {
+        font-size: 3rem;
+        color: var(--primary-purple);
+        margin-bottom: 20px;
+    }
+    
+    .message-box h3 {
+        color: var(--primary-gold);
+        font-family: 'Cinzel', serif;
+        margin-bottom: 15px;
+        font-size: 1.8rem;
+    }
+    
+    .message-box p {
+        color: rgba(245, 241, 232, 0.9);
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin: 0;
+    }
+    
+    .next-steps {
+        margin-bottom: 40px;
+    }
+    
+    .next-steps h3 {
+        color: var(--primary-purple);
+        font-family: 'Cinzel', serif;
+        margin-bottom: 30px;
+        font-size: 1.8rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 15px;
+    }
+    
+    .steps-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+    
+    .step {
+        background: rgba(184, 165, 243, 0.1);
+        border-radius: 15px;
+        padding: 25px;
+        border: 1px solid rgba(184, 165, 243, 0.2);
+        transition: all 0.3s ease;
+    }
+    
+    .step:hover {
+        transform: translateY(-5px);
+        background: rgba(184, 165, 243, 0.15);
+        border-color: var(--primary-purple);
+    }
+    
+    .step-icon {
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(45deg, var(--primary-purple), var(--accent-purple));
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 20px;
+        font-size: 1.5rem;
+        color: white;
+    }
+    
+    .step h4 {
+        color: var(--primary-gold);
+        font-family: 'Cinzel', serif;
+        margin-bottom: 10px;
+        font-size: 1.2rem;
+    }
+    
+    .step p {
+        color: rgba(245, 241, 232, 0.8);
+        font-size: 0.95rem;
+        line-height: 1.5;
+        margin: 0;
+    }
+    
+    .success-actions {
+        display: flex;
+        gap: 20px;
+        justify-content: center;
+        margin-bottom: 30px;
+    }
+    
+    .action-btn {
+        padding: 15px 30px;
+        border-radius: 25px;
+        text-decoration: none;
+        font-weight: bold;
+        font-family: 'Cinzel', serif;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 200px;
+        justify-content: center;
+    }
+    
+    .action-btn.primary {
+        background: linear-gradient(45deg, var(--primary-gold), var(--accent-purple));
+        color: white;
+        border: none;
+    }
+    
+    .action-btn.secondary {
+        background: rgba(255, 255, 255, 0.1);
+        color: var(--accent-light);
+        border: 1px solid rgba(245, 241, 232, 0.3);
+    }
+    
+    .action-btn:hover {
+        transform: translateY(-5px) scale(1.05);
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    }
+    
+    .success-tip {
+        background: rgba(212, 160, 69, 0.1);
+        border-radius: 15px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        border: 1px solid rgba(212, 160, 69, 0.2);
+    }
+    
+    .success-tip i {
+        color: var(--primary-gold);
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+    
+    .success-tip p {
+        color: rgba(245, 241, 232, 0.9);
+        margin: 0;
+        font-size: 1rem;
+    }
+    
+    /* Confetti effect */
+    .confetti {
+        position: fixed;
+        width: 15px;
+        height: 15px;
+        background: var(--confetti-color);
+        border-radius: 50%;
+        pointer-events: none;
+        z-index: 9999;
+        animation: confettiFall linear forwards;
+    }
+    
+    @keyframes confettiFall {
+        to {
+            transform: translateY(100vh) rotate(360deg);
+            opacity: 0;
+        }
+    }
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .success-content {
+            padding: 30px 20px;
+        }
+        
+        .success-header .fairy-title {
+            font-size: 2.2rem;
+        }
+        
+        .success-icon {
+            font-size: 4rem;
+        }
+        
+        .steps-grid {
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+        
+        .success-actions {
+            flex-direction: column;
+        }
+        
+        .action-btn {
+            width: 100%;
+            min-width: auto;
+        }
+        
+        .preview-image {
+            height: 150px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .success-content {
+            padding: 25px 15px;
+        }
+        
+        .success-header .fairy-title {
+            font-size: 1.8rem;
+        }
+        
+        .message-box {
+            padding: 20px;
+        }
+    }
+</style>
+
+<script>
+    // Confetti celebration
+    document.addEventListener('DOMContentLoaded', function() {
+        createConfetti();
+    });
+    
+    function createConfetti() {
+        const colors = [
+            '#D4A045', // gold
+            '#B8A5F3', // purple
+            '#5CDB95', // green
+            '#955494', // pink
+            '#3498db', // blue
+            '#C79488'  // brown
+        ];
+        
+        for (let i = 0; i < 100; i++) {
+            setTimeout(() => {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                
+                // Random position
+                confetti.style.left = `${Math.random() * 100}vw`;
+                
+                // Random color
+                const color = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.background = color;
+                
+                // Random size
+                const size = Math.random() * 20 + 5;
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size}px`;
+                
+                // Random shape
+                if (Math.random() > 0.5) {
+                    confetti.style.borderRadius = '50%';
+                } else {
+                    confetti.style.borderRadius = '0';
+                    confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+                }
+                
+                // Random animation
+                const duration = Math.random() * 3 + 2;
+                confetti.style.animation = `confettiFall ${duration}s linear ${Math.random() * 2}s forwards`;
+                
+                document.body.appendChild(confetti);
+                
+                // Remove after animation
+                setTimeout(() => {
+                    confetti.remove();
+                }, (duration + 2) * 1000);
+            }, i * 30);
+        }
+    }
+</script>
+{% endblock %}

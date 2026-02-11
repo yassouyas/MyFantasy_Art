@@ -1,0 +1,1134 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Centres de Formation - MyFantasy{% endblock %}
+
+{% block body %}
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-content text-center">
+                <h1 class="fairy-title mb-3">SANCTUAIRES DU SAVOIR</h1>
+                <p class="hero-subtitle">
+                    Lieux enchantés où la magie de l'apprentissage rencontre l'art de l'enseignement.<br>
+                    Chaque sanctuaire est un univers unique dédié à la transmission des savoirs anciens.
+                </p>
+                <button class="primary-btn mt-3" onclick="scrollToCenters()">
+                    <i class="fas fa-compass"></i> Explorer les Sanctuaires
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories Filter -->
+    <section class="categories-section">
+        <div class="container">
+            <div class="categories-filter">
+                <button class="category-btn active" data-filter="all">TOUS</button>
+                <button class="category-btn" data-filter="paris">CITÉ DE LUMIÈRE</button>
+                <button class="category-btn" data-filter="lyon">ROYAUME DES MONTAGNES</button>
+                <button class="category-btn" data-filter="marseille">PORT DES SIRÈNES</button>
+                <button class="category-btn" data-filter="bordeaux">VALLÉE DES VIGNES</button>
+                <button class="category-btn" data-filter="digital">TOURS DIGITALES</button>
+                <button class="category-btn" data-filter="nature">RETRAITES NATURELLES</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Sanctuary -->
+    <section class="featured-sanctuary-section">
+        <div class="container">
+            <div class="gallery-header">
+                <h2 class="fairy-title mb-2">Sanctuaire Royal</h2>
+                <p class="section-subtitle">La Tour de Cristal - Centre d'Excellence Majeur</p>
+            </div>
+            
+            <div class="sanctuary-card">
+                <div class="sanctuary-visual">
+                    <div class="sanctuary-image">
+                        <img src="https://images.unsplash.com/photo-1580584126903-c17d41830450?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80" alt="Tour de Cristal">
+                        <div class="sanctuary-overlay">
+                            <button class="view-btn" onclick="viewCenterDetails(1)">
+                                <i class="fas fa-eye"></i> Vision Clairvoyante
+                            </button>
+                            <button class="like-btn" onclick="saveSanctuary(1)">
+                                <i class="far fa-bookmark"></i> Marquer
+                            </button>
+                        </div>
+                        <div class="sanctuary-badge">
+                            <i class="fas fa-crown"></i> Sanctuaire Royal
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sanctuary-info">
+                    <h3 class="sanctuary-title">Tour de Cristal d'Élendor</h3>
+                    <p class="sanctuary-location">
+                        <i class="fas fa-map-marker-alt"></i> Paris 11ème - Cité de Lumière
+                    </p>
+                    
+                    <div class="sanctuary-stats">
+                        <span><i class="fas fa-users"></i> 250 Élèves</span>
+                        <span><i class="fas fa-star"></i> 4.9/5 Étoiles</span>
+                        <span><i class="fas fa-gem"></i> 200 Pièces/jour</span>
+                    </div>
+                    
+                    <div class="sanctuary-description">
+                        <p>
+                            Perché dans les nuages d'Élendor, ce sanctuaire millénaire abrite les plus grands 
+                            secrets de la connaissance. Ses murs de cristal chantent les mélodies anciennes, 
+                            et ses salles résonnent encore des enseignements des archimages disparus.
+                        </p>
+                    </div>
+                    
+                    <div class="sanctuary-tags">
+                        <span class="tag">Cristal</span>
+                        <span class="tag">Magie Ancienne</span>
+                        <span class="tag">Bibliothèque</span>
+                        <span class="tag">Laboratoire</span>
+                    </div>
+                    
+                    <div class="sanctuary-actions">
+                        <button class="primary-btn" onclick="bookCenter(1)">
+                            <i class="fas fa-calendar-check"></i> Réserver une Session
+                        </button>
+                        <button class="secondary-btn" onclick="contactCenter(1)">
+                            <i class="fas fa-envelope"></i> Envoyer un Messager
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Sanctuaries Grid -->
+    <section class="gallery-grid-section" id="sanctuaries-grid">
+        <div class="container">
+            <div class="gallery-header">
+                <h2 class="fairy-title mb-2">Sanctuaires Disponibles</h2>
+                <p class="section-subtitle">Choisissez votre lieu d'apprentissage enchanté</p>
+            </div>
+            
+            <div class="artworks-grid">
+                <!-- Sanctuary 1 -->
+                <div class="artwork-card" data-category="paris">
+                    <div class="artwork-image">
+                        <img src="https://images.unsplash.com/photo-1562774053-701939374585?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Atelier Montmartre">
+                        <div class="artwork-overlay">
+                            <button class="view-btn" onclick="viewCenterDetails(2)">
+                                <i class="fas fa-eye"></i> Explorer
+                            </button>
+                            <button class="like-btn" onclick="saveSanctuary(2)">
+                                <i class="far fa-bookmark"></i> Marquer
+                            </button>
+                        </div>
+                        <div class="sanctuary-status available">
+                            <i class="fas fa-check-circle"></i> Disponible
+                        </div>
+                    </div>
+                    <div class="artwork-info">
+                        <h3 class="artwork-title">Atelier Montmartre</h3>
+                        <p class="artwork-artist">
+                            <i class="fas fa-map-marker-alt"></i> Paris 18ème - Cité de Lumière
+                        </p>
+                        <div class="artwork-tags">
+                            <span class="tag">Artistique</span>
+                            <span class="tag">Vue Panoramique</span>
+                            <span class="tag">Créatif</span>
+                        </div>
+                        <div class="artwork-stats">
+                            <span><i class="fas fa-users"></i> 50</span>
+                            <span><i class="fas fa-star"></i> 4.7</span>
+                            <span><i class="fas fa-gem"></i> 150/jour</span>
+                        </div>
+                        <button class="book-sanctuary-btn" onclick="bookCenter(2)">
+                            <i class="fas fa-door-open"></i> Entrer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sanctuary 2 -->
+                <div class="artwork-card" data-category="lyon">
+                    <div class="artwork-image">
+                        <img src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Espace Confluence">
+                        <div class="artwork-overlay">
+                            <button class="view-btn" onclick="viewCenterDetails(3)">
+                                <i class="fas fa-eye"></i> Explorer
+                            </button>
+                            <button class="like-btn" onclick="saveSanctuary(3)">
+                                <i class="far fa-bookmark"></i> Marquer
+                            </button>
+                        </div>
+                        <div class="sanctuary-status available">
+                            <i class="fas fa-check-circle"></i> Disponible
+                        </div>
+                    </div>
+                    <div class="artwork-info">
+                        <h3 class="artwork-title">Espace Confluence</h3>
+                        <p class="artwork-artist">
+                            <i class="fas fa-map-marker-alt"></i> Lyon Centre - Royaume des Montagnes
+                        </p>
+                        <div class="artwork-tags">
+                            <span class="tag">Moderne</span>
+                            <span class="tag">High-Tech</span>
+                            <span class="tag">Collaboratif</span>
+                        </div>
+                        <div class="artwork-stats">
+                            <span><i class="fas fa-users"></i> 120</span>
+                            <span><i class="fas fa-star"></i> 4.8</span>
+                            <span><i class="fas fa-gem"></i> 180/jour</span>
+                        </div>
+                        <button class="book-sanctuary-btn" onclick="bookCenter(3)">
+                            <i class="fas fa-door-open"></i> Entrer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sanctuary 3 -->
+                <div class="artwork-card" data-category="marseille">
+                    <div class="artwork-image">
+                        <img src="https://images.unsplash.com/photo-1541339907198-e08756dedf3f?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Villa Méditerranée">
+                        <div class="artwork-overlay">
+                            <button class="view-btn" onclick="viewCenterDetails(4)">
+                                <i class="fas fa-eye"></i> Explorer
+                            </button>
+                            <button class="like-btn" onclick="saveSanctuary(4)">
+                                <i class="far fa-bookmark"></i> Marquer
+                            </button>
+                        </div>
+                        <div class="sanctuary-status limited">
+                            <i class="fas fa-exclamation-circle"></i> Places Limitées
+                        </div>
+                    </div>
+                    <div class="artwork-info">
+                        <h3 class="artwork-title">Villa Méditerranée</h3>
+                        <p class="artwork-artist">
+                            <i class="fas fa-map-marker-alt"></i> Marseille - Port des Sirènes
+                        </p>
+                        <div class="artwork-tags">
+                            <span class="tag">Bord de Mer</span>
+                            <span class="tag">Villa</span>
+                            <span class="tag">Séminaire</span>
+                        </div>
+                        <div class="artwork-stats">
+                            <span><i class="fas fa-users"></i> 80</span>
+                            <span><i class="fas fa-star"></i> 4.9</span>
+                            <span><i class="fas fa-gem"></i> 200/jour</span>
+                        </div>
+                        <button class="book-sanctuary-btn" onclick="bookCenter(4)">
+                            <i class="fas fa-door-open"></i> Entrer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sanctuary 4 -->
+                <div class="artwork-card" data-category="bordeaux">
+                    <div class="artwork-image">
+                        <img src="https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Campus Vert">
+                        <div class="artwork-overlay">
+                            <button class="view-btn" onclick="viewCenterDetails(5)">
+                                <i class="fas fa-eye"></i> Explorer
+                            </button>
+                            <button class="like-btn" onclick="saveSanctuary(5)">
+                                <i class="far fa-bookmark"></i> Marquer
+                            </button>
+                        </div>
+                        <div class="sanctuary-status available">
+                            <i class="fas fa-check-circle"></i> Disponible
+                        </div>
+                    </div>
+                    <div class="artwork-info">
+                        <h3 class="artwork-title">Campus Vert</h3>
+                        <p class="artwork-artist">
+                            <i class="fas fa-map-marker-alt"></i> Bordeaux - Vallée des Vignes
+                        </p>
+                        <div class="artwork-tags">
+                            <span class="tag">Écologique</span>
+                            <span class="tag">Jardin</span>
+                            <span class="tag">Nature</span>
+                        </div>
+                        <div class="artwork-stats">
+                            <span><i class="fas fa-users"></i> 150</span>
+                            <span><i class="fas fa-star"></i> 4.6</span>
+                            <span><i class="fas fa-gem"></i> 170/jour</span>
+                        </div>
+                        <button class="book-sanctuary-btn" onclick="bookCenter(5)">
+                            <i class="fas fa-door-open"></i> Entrer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sanctuary 5 -->
+                <div class="artwork-card" data-category="digital">
+                    <div class="artwork-image">
+                        <img src="https://images.unsplash.com/photo-1578662996442-48f60103fc96?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Lab Digital">
+                        <div class="artwork-overlay">
+                            <button class="view-btn" onclick="viewCenterDetails(6)">
+                                <i class="fas fa-eye"></i> Explorer
+                            </button>
+                            <button class="like-btn" onclick="saveSanctuary(6)">
+                                <i class="far fa-bookmark"></i> Marquer
+                            </button>
+                        </div>
+                        <div class="sanctuary-status new">
+                            <i class="fas fa-certificate"></i> Nouveau
+                        </div>
+                    </div>
+                    <div class="artwork-info">
+                        <h3 class="artwork-title">Lab Digital</h3>
+                        <p class="artwork-artist">
+                            <i class="fas fa-map-marker-alt"></i> Paris La Défense - Tours Digitales
+                        </p>
+                        <div class="artwork-tags">
+                            <span class="tag">Digital</span>
+                            <span class="tag">VR</span>
+                            <span class="tag">High-Tech</span>
+                        </div>
+                        <div class="artwork-stats">
+                            <span><i class="fas fa-users"></i> 100</span>
+                            <span><i class="fas fa-star"></i> 4.5</span>
+                            <span><i class="fas fa-gem"></i> 220/jour</span>
+                        </div>
+                        <button class="book-sanctuary-btn" onclick="bookCenter(6)">
+                            <i class="fas fa-door-open"></i> Entrer
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Sanctuary 6 -->
+                <div class="artwork-card" data-category="nature">
+                    <div class="artwork-image">
+                        <img src="https://images.unsplash.com/photo-1519681393784-d120267933ba?ixlib=rb-4.0.3&auto=format&fit=crop&w=600&q=80" alt="Retraite Créative">
+                        <div class="artwork-overlay">
+                            <button class="view-btn" onclick="viewCenterDetails(7)">
+                                <i class="fas fa-eye"></i> Explorer
+                            </button>
+                            <button class="like-btn" onclick="saveSanctuary(7)">
+                                <i class="far fa-bookmark"></i> Marquer
+                            </button>
+                        </div>
+                        <div class="sanctuary-status available">
+                            <i class="fas fa-check-circle"></i> Disponible
+                        </div>
+                    </div>
+                    <div class="artwork-info">
+                        <h3 class="artwork-title">Retraite Créative</h3>
+                        <p class="artwork-artist">
+                            <i class="fas fa-map-marker-alt"></i> Lyon Monts d'Or - Retraites Naturelles
+                        </p>
+                        <div class="artwork-tags">
+                            <span class="tag">Nature</span>
+                            <span class="tag">Immersion</span>
+                            <span class="tag">Calme</span>
+                        </div>
+                        <div class="artwork-stats">
+                            <span><i class="fas fa-users"></i> 40</span>
+                            <span><i class="fas fa-star"></i> 5.0</span>
+                            <span><i class="fas fa-gem"></i> 250/jour</span>
+                        </div>
+                        <button class="book-sanctuary-btn" onclick="bookCenter(7)">
+                            <i class="fas fa-door-open"></i> Entrer
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Load More Button -->
+            <div class="text-center mt-4">
+                <button class="primary-btn" onclick="loadMoreSanctuaries()">
+                    <i class="fas fa-sparkles"></i> Découvrir Plus de Sanctuaires
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Magic Newsletter -->
+    <section class="magic-newsletter">
+        <div class="container">
+            <div class="newsletter-content">
+                <h3><i class="fas fa-scroll"></i> Grimoire des Nouveautés</h3>
+                <p>Recevez les parchemins magiques avec nos nouveaux sanctuaires et formations</p>
+                <div class="newsletter-form">
+                    <input type="email" placeholder="Votre adresse de messager elfique" class="newsletter-input">
+                    <button class="primary-btn">
+                        <i class="fas fa-feather-alt"></i> S'inscrire
+                    </button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <style>
+        /* === STYLE FANTASY QUI UTILISE TON BACKGROUND === */
+        /* Supprime tous les backgrounds qui cachent ton image de base */
+        
+        /* Hero Section - TRANSPARENT pour voir le background */
+        .hero-section {
+            padding: 40px 0;
+            text-align: center;
+            margin-bottom: 30px;
+            background: transparent !important; /* IMPORTANT: transparent */
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Supprime le ::before qui cachait le background */
+        .hero-section::before {
+            display: none !important;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            background: linear-gradient(45deg, var(--primary-gold), var(--accent-purple));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 
+                0 2px 10px rgba(0,0,0,0.3),
+                0 4px 20px rgba(12, 5, 32, 0.5); /* Ajouté pour contraste sur ton background */
+        }
+
+        .hero-subtitle {
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            color: rgba(245, 241, 232, 0.95);
+            line-height: 1.5;
+            text-shadow: 
+                0 1px 3px rgba(0, 0, 0, 0.6),
+                0 2px 5px rgba(12, 5, 32, 0.4); /* Pour mieux voir sur ton background */
+        }
+
+        /* Categories Filter - comme ta galerie mais avec ton background visible */
+        .categories-section {
+            margin-bottom: 30px;
+        }
+
+        .categories-filter {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            padding: 15px;
+            background: rgba(42, 29, 10, 0.7); /* Transparent pour ton background */
+            border-radius: 10px;
+            border: 1px solid rgba(184, 165, 243, 0.2);
+            backdrop-filter: blur(5px); /* Léger flou pour lisibilité */
+        }
+
+        .category-btn {
+            padding: 8px 18px;
+            background: rgba(184, 165, 243, 0.1);
+            color: var(--accent-light);
+            border: 1px solid rgba(184, 165, 243, 0.3);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+        }
+
+        .category-btn:hover {
+            background: rgba(235, 175, 108, 0.4);
+            border-color: var(--primary-purple);
+            transform: translateY(-2px);
+        }
+
+        .category-btn.active {
+            background: linear-gradient(45deg, var(--primary-gold), var(--accent-purple));
+            color: white;
+            border-color: var(--primary-gold);
+            box-shadow: 0 4px 12px rgba(184, 165, 243, 0.3);
+        }
+
+        /* Featured Sanctuary - TRANSPARENT */
+        .featured-sanctuary-section {
+            padding: 30px 0;
+        }
+
+        .gallery-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .gallery-header h2 {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--primary-gold);
+            text-shadow: 
+                0 0 15px rgba(212, 160, 69, 0.5),
+                0 0 30px rgba(12, 5, 32, 0.3);
+        }
+
+        .section-subtitle {
+            color: rgba(245, 241, 232, 0.9);
+            font-size: 1rem;
+            max-width: 500px;
+            margin: 0 auto;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .sanctuary-card {
+            background: rgba(42, 29, 10, 0.6); /* Transparent pour ton background */
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(212, 160, 69, 0.2);
+            position: relative;
+            margin-bottom: 40px;
+            backdrop-filter: blur(8px);
+        }
+
+        .sanctuary-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-purple);
+            background: rgba(42, 29, 10, 0.8);
+        }
+
+        .sanctuary-visual {
+            position: relative;
+            height: 300px;
+            overflow: hidden;
+        }
+
+        .sanctuary-image {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .sanctuary-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .sanctuary-card:hover .sanctuary-image img {
+            transform: scale(1.05);
+        }
+
+        .sanctuary-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(12, 5, 32, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .sanctuary-card:hover .sanctuary-overlay {
+            opacity: 1;
+        }
+
+        .sanctuary-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: linear-gradient(45deg, var(--primary-gold), var(--primary-purple));
+            color: white;
+            padding: 6px 12px;
+            border-radius: 15px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.85rem;
+            backdrop-filter: blur(5px);
+        }
+
+        .view-btn, .like-btn {
+            padding: 8px 16px;
+            background: rgba(212, 160, 69, 0.8);
+            color: white;
+            border: none;
+            border-radius: 18px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-family: 'Cinzel', serif;
+            font-size: 0.85rem;
+        }
+
+        .view-btn:hover {
+            background: var(--primary-gold);
+            transform: scale(1.05);
+        }
+
+        .like-btn {
+            background: rgba(149, 84, 148, 0.8);
+        }
+
+        .like-btn:hover {
+            background: var(--accent-purple);
+            transform: scale(1.05);
+        }
+
+        .sanctuary-info {
+            padding: 20px;
+        }
+
+        .sanctuary-title {
+            color: var(--primary-gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+            line-height: 1.3;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .sanctuary-location {
+            color: var(--primary-purple);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.9rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .sanctuary-stats {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            color: rgba(245, 241, 232, 0.9);
+            font-size: 0.9rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .sanctuary-stats span {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .sanctuary-description {
+            color: rgba(245, 241, 232, 0.9);
+            line-height: 1.5;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .sanctuary-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 20px;
+        }
+
+        .tag {
+            background: rgba(184, 165, 243, 0.15);
+            color: var(--primary-purple);
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            border: 1px solid rgba(184, 165, 243, 0.3);
+            backdrop-filter: blur(5px);
+        }
+
+        .sanctuary-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        /* Gallery Grid - TRANSPARENT pour ton background */
+        .gallery-grid-section {
+            padding: 30px 0;
+        }
+
+        .artworks-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .artwork-card {
+            background: rgba(42, 29, 10, 0.6); /* Transparent pour ton background */
+            border-radius: 12px;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            border: 1px solid rgba(212, 160, 69, 0.2);
+            position: relative;
+            backdrop-filter: blur(8px);
+        }
+
+        .artwork-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.4);
+            border-color: var(--primary-purple);
+            background: rgba(42, 29, 10, 0.8);
+        }
+
+        .artwork-image {
+            position: relative;
+            height: 200px;
+            overflow: hidden;
+        }
+
+        .artwork-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.4s ease;
+        }
+
+        .artwork-card:hover .artwork-image img {
+            transform: scale(1.05);
+        }
+
+        .artwork-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(12, 5, 32, 0.7);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .artwork-card:hover .artwork-overlay {
+            opacity: 1;
+        }
+
+        .sanctuary-status {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 4px 10px;
+            border-radius: 12px;
+            font-size: 0.7rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            backdrop-filter: blur(5px);
+        }
+
+        .available {
+            background: rgba(76, 175, 80, 0.3);
+            color: #4CAF50;
+        }
+
+        .limited {
+            background: rgba(255, 152, 0, 0.3);
+            color: #FF9800;
+        }
+
+        .new {
+            background: rgba(33, 150, 243, 0.3);
+            color: #2196F3;
+        }
+
+        .artwork-info {
+            padding: 15px;
+        }
+
+        .artwork-title {
+            color: var(--primary-gold);
+            font-family: 'Cinzel', serif;
+            font-size: 1.1rem;
+            margin-bottom: 6px;
+            line-height: 1.3;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .artwork-artist {
+            color: var(--primary-purple);
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .artwork-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+
+        .artwork-stats {
+            display: flex;
+            gap: 15px;
+            color: rgba(245, 241, 232, 0.9);
+            font-size: 0.85rem;
+            margin-bottom: 15px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .artwork-stats span {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+
+        .book-sanctuary-btn {
+            width: 100%;
+            padding: 10px;
+            background: linear-gradient(45deg, rgba(212, 160, 69, 0.9), rgba(176, 117, 71, 0.9));
+            color: var(--accent-light);
+            border: none;
+            border-radius: 6px;
+            font-family: 'Cinzel', serif;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+        }
+
+        .book-sanctuary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(212, 160, 69, 0.4);
+        }
+
+        /* Buttons - COMME TON STYLE */
+        .primary-btn, .secondary-btn {
+            padding: 12px 25px;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            border: none;
+            font-family: 'Cinzel', serif;
+            backdrop-filter: blur(5px);
+        }
+
+        .primary-btn {
+            background: linear-gradient(45deg, rgba(212, 160, 69, 0.9), rgba(176, 117, 71, 0.9));
+            color: var(--accent-light);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 160, 69, 0.4);
+        }
+
+        .secondary-btn {
+            background: rgba(184, 165, 243, 0.1);
+            color: var(--primary-purple);
+            border: 2px solid var(--primary-purple);
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .secondary-btn:hover {
+            background: var(--primary-purple);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Magic Newsletter - TRANSPARENT pour ton background */
+        .magic-newsletter {
+            padding: 40px 0;
+            background: rgba(42, 29, 10, 0.7);
+            border-top: 1px solid rgba(184, 165, 243, 0.2);
+            border-bottom: 1px solid rgba(184, 165, 243, 0.2);
+            backdrop-filter: blur(8px);
+            margin-top: 30px;
+        }
+
+        .newsletter-content {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .newsletter-content h3 {
+            color: var(--primary-gold);
+            margin-bottom: 10px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        }
+
+        .newsletter-content p {
+            color: rgba(245, 241, 232, 0.9);
+            margin-bottom: 25px;
+            font-size: 1rem;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .newsletter-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .newsletter-input {
+            flex: 1;
+            padding: 12px 20px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(184, 165, 243, 0.3);
+            border-radius: 25px;
+            color: var(--accent-light);
+            font-family: 'Cinzel', serif;
+            backdrop-filter: blur(5px);
+        }
+
+        .newsletter-input:focus {
+            outline: none;
+            border-color: var(--primary-purple);
+            box-shadow: 0 0 10px rgba(184, 165, 243, 0.3);
+        }
+
+        .newsletter-input::placeholder {
+            color: rgba(245, 241, 232, 0.6);
+        }
+
+        /* Responsive - comme ta galerie */
+        @media (max-width: 768px) {
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .hero-subtitle {
+                font-size: 1rem;
+                padding: 0 10px;
+            }
+
+            .categories-filter {
+                padding: 12px;
+                gap: 6px;
+            }
+
+            .category-btn {
+                padding: 6px 12px;
+                font-size: 0.8rem;
+            }
+
+            .gallery-header h2 {
+                font-size: 1.7rem;
+            }
+
+            .artworks-grid {
+                grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+                gap: 20px;
+            }
+
+            .artwork-image {
+                height: 180px;
+            }
+
+            .sanctuary-visual {
+                height: 250px;
+            }
+
+            .newsletter-form {
+                flex-direction: column;
+            }
+
+            .sanctuary-actions {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .hero-section {
+                padding: 30px 0;
+            }
+
+            .hero-content h1 {
+                font-size: 1.8rem;
+            }
+
+            .categories-filter {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .category-btn {
+                width: 80%;
+                margin-bottom: 5px;
+            }
+
+            .artworks-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+
+            .artwork-image {
+                height: 160px;
+            }
+
+            .sanctuary-visual {
+                height: 200px;
+            }
+
+            .artwork-title {
+                font-size: 1rem;
+            }
+
+            .artwork-artist {
+                font-size: 0.85rem;
+            }
+
+            .sanctuary-title {
+                font-size: 1.2rem;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .hero-content h1 {
+                font-size: 1.6rem;
+            }
+
+            .artworks-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .artwork-image {
+                height: 140px;
+            }
+
+            .sanctuary-visual {
+                height: 180px;
+            }
+        }
+    </style>
+
+    <script>
+        // Category filtering
+        document.querySelectorAll('.category-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.category-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const filter = this.dataset.filter;
+                filterSanctuaries(filter);
+            });
+        });
+
+        function filterSanctuaries(filter) {
+            const sanctuaries = document.querySelectorAll('.artwork-card');
+            
+            sanctuaries.forEach(sanctuary => {
+                if (filter === 'all') {
+                    sanctuary.style.display = 'block';
+                    sanctuary.style.animation = 'fadeIn 0.5s ease-out';
+                } else {
+                    const sanctuaryCategories = sanctuary.dataset.category;
+                    if (sanctuaryCategories === filter) {
+                        sanctuary.style.display = 'block';
+                        sanctuary.style.animation = 'fadeIn 0.5s ease-out';
+                    } else {
+                        sanctuary.style.display = 'none';
+                    }
+                }
+            });
+        }
+
+        function scrollToCenters() {
+            document.getElementById('sanctuaries-grid').scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        function viewCenterDetails(id) {
+            alert(`🔮 Sanctuaire #${id}\n\nVision clairvoyante activée! Les détails du sanctuaire s'afficheront bientôt.`);
+        }
+
+        function saveSanctuary(id) {
+            const likeBtn = event.currentTarget;
+            const bookmarkIcon = likeBtn.querySelector('i');
+            
+            if (bookmarkIcon.classList.contains('far')) {
+                bookmarkIcon.classList.remove('far');
+                bookmarkIcon.classList.add('fas');
+                likeBtn.innerHTML = '<i class="fas fa-bookmark"></i> Sauvegardé';
+                likeBtn.style.background = 'var(--accent-purple)';
+                
+                alert(`📖 Sanctuaire #${id} ajouté à votre grimoire!`);
+            } else {
+                bookmarkIcon.classList.remove('fas');
+                bookmarkIcon.classList.add('far');
+                likeBtn.innerHTML = '<i class="far fa-bookmark"></i> Marquer';
+                likeBtn.style.background = 'rgba(149, 84, 148, 0.8)';
+                
+                alert(`📖 Sanctuaire #${id} retiré de votre grimoire.`);
+            }
+        }
+
+        function bookCenter(id) {
+            alert(`📅 Réservation du Sanctuaire #${id}\n\nVous serez redirigé vers le calendrier des réservations.`);
+        }
+
+        function contactCenter(id) {
+            alert(`✉️ Contact pour le Sanctuaire #${id}\n\nUn messager sera envoyé au gardien du sanctuaire.`);
+        }
+
+        function loadMoreSanctuaries() {
+            alert('🌀 Découverte de nouveaux sanctuaires...\n\nDe nouveaux lieux magiques apparaîtront bientôt!');
+        }
+
+        // Newsletter subscription
+        document.querySelector('.primary-btn').addEventListener('click', function() {
+            const email = document.querySelector('.newsletter-input').value;
+            if (email) {
+                alert(`✅ Inscription réussie!\n\nLes parchemins magiques seront envoyés à: ${email}`);
+                document.querySelector('.newsletter-input').value = '';
+            } else {
+                alert('⚠️ Veuillez entrer votre adresse de messager elfique.');
+            }
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            const cards = document.querySelectorAll('.artwork-card');
+            cards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes fadeIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+
+                .artwork-card {
+                    animation: fadeIn 0.6s ease-out forwards;
+                    opacity: 0;
+                }
+            `;
+            document.head.appendChild(style);
+        });
+    </script>
+{% endblock %}

@@ -1,0 +1,430 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}🎨 Create New Artwork{% endblock %}
+
+{% block stylesheets %}
+{{ parent() }}
+<style>
+    .form-container {
+        background: linear-gradient(135deg, rgba(42, 29, 10, 0.95), rgba(26, 10, 42, 0.95));
+        border-radius: 20px;
+        border: 2px solid var(--primary-gold);
+        box-shadow: 0 20px 50px rgba(212, 160, 69, 0.2);
+        backdrop-filter: blur(10px);
+        overflow: hidden;
+    }
+    
+    .form-header {
+        background: linear-gradient(90deg, var(--primary-gold), var(--primary-purple));
+        padding: 25px;
+        text-align: center;
+        border-bottom: 3px solid rgba(212, 160, 69, 0.5);
+    }
+    
+    .form-header h3 {
+        color: white;
+        font-family: 'Cinzel', serif;
+        font-size: 2.2rem;
+        margin: 0;
+        text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+    }
+    
+    .form-body {
+        padding: 40px;
+    }
+    
+    .form-label {
+        color: var(--primary-gold) !important;
+        font-family: 'Cinzel', serif;
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .form-control, .form-select, .form-control-lg, .form-select-lg {
+        background: rgba(26, 10, 42, 0.7) !important;
+        border: 2px solid rgba(184, 165, 243, 0.3) !important;
+        border-radius: 12px !important;
+        color: var(--accent-light) !important;
+        padding: 15px !important;
+        font-size: 1.1rem !important;
+        transition: all 0.3s ease !important;
+    }
+    
+    .form-control:focus, .form-select:focus {
+        background: rgba(26, 10, 42, 0.9) !important;
+        border-color: var(--primary-gold) !important;
+        box-shadow: 0 0 0 4px rgba(212, 160, 69, 0.25) !important;
+        transform: translateY(-2px);
+    }
+    
+    textarea.form-control {
+        min-height: 200px;
+        resize: vertical;
+    }
+    
+    .file-upload-wrapper {
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+    }
+    
+    .file-upload-input {
+        position: absolute;
+        top: 0;
+        right: 0;
+        margin: 0;
+        padding: 0;
+        font-size: 20px;
+        cursor: pointer;
+        opacity: 0;
+        filter: alpha(opacity=0);
+        height: 100%;
+        width: 100%;
+    }
+    
+    .file-upload-label {
+        display: block;
+        padding: 20px;
+        background: rgba(184, 165, 243, 0.1);
+        border: 2px dashed rgba(184, 165, 243, 0.4);
+        border-radius: 12px;
+        text-align: center;
+        color: var(--primary-purple);
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .file-upload-label:hover {
+        background: rgba(184, 165, 243, 0.2);
+        border-color: var(--primary-purple);
+        transform: translateY(-3px);
+    }
+    
+    .audio-upload-label {
+        background: rgba(92, 219, 149, 0.1);
+        border-color: rgba(92, 219, 149, 0.4);
+        color: var(--fantasy-green);
+    }
+    
+    .audio-upload-label:hover {
+        background: rgba(92, 219, 149, 0.2);
+        border-color: var(--fantasy-green);
+    }
+    
+    .form-buttons {
+        display: flex;
+        justify-content: space-between;
+        gap: 20px;
+        margin-top: 40px;
+        padding-top: 30px;
+        border-top: 1px solid rgba(212, 160, 69, 0.2);
+    }
+    
+    .btn-cancel {
+        background: rgba(199, 148, 136, 0.8);
+        border: 2px solid rgba(199, 148, 136, 0.4);
+        color: var(--primary-pink);
+        padding: 15px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .btn-cancel:hover {
+        background: rgba(199, 148, 136, 1);
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(199, 148, 136, 0.3);
+    }
+    
+    .btn-submit {
+        background: linear-gradient(135deg, var(--primary-gold), #B07547);
+        border: none;
+        color: white;
+        padding: 15px 30px;
+        border-radius: 12px;
+        font-weight: 600;
+        font-size: 1.1rem;
+        transition: all 0.3s ease;
+        flex: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+    }
+    
+    .btn-submit:hover {
+        background: linear-gradient(135deg, #B07547, var(--primary-gold));
+        transform: translateY(-3px);
+        box-shadow: 0 10px 20px rgba(212, 160, 69, 0.3);
+    }
+    
+    .preview-container {
+        margin-top: 20px;
+        text-align: center;
+    }
+    
+    .image-preview {
+        max-width: 100%;
+        max-height: 300px;
+        border-radius: 12px;
+        border: 2px solid rgba(212, 160, 69, 0.3);
+        display: none;
+    }
+    
+    .audio-preview {
+        width: 100%;
+        margin-top: 10px;
+        border-radius: 8px;
+    }
+    
+    .tag-suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+    }
+    
+    .tag-suggestion {
+        background: rgba(184, 165, 243, 0.2);
+        border: 1px solid rgba(184, 165, 243, 0.4);
+        color: var(--primary-purple);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .tag-suggestion:hover {
+        background: rgba(184, 165, 243, 0.4);
+        transform: translateY(-2px);
+    }
+    
+    @media (max-width: 768px) {
+        .form-body {
+            padding: 20px;
+        }
+        
+        .form-header h3 {
+            font-size: 1.8rem;
+        }
+        
+        .form-buttons {
+            flex-direction: column;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block body %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-10 col-xl-8">
+            <div class="form-container">
+                <div class="form-header">
+                    <h3><i class="fas fa-magic"></i> Create Magical Artwork</h3>
+                    <p style="color: rgba(255,255,255,0.8); margin-top: 10px; font-size: 1rem;">
+                        Share your fantasy creations with the world
+                    </p>
+                </div>
+                
+                <div class="form-body">
+                    {{ form_start(form, {'attr': {'class': 'needs-validation', 'novalidate': true, 'enctype': 'multipart/form-data', 'id': 'postForm'}}) }}
+                    
+                    <div class="mb-4">
+                        {{ form_label(form.title_post) }}
+                        {{ form_widget(form.title_post, {'attr': {'class': 'form-control form-control-lg'}}) }}
+                        <small class="form-text" style="color: var(--accent-light); opacity: 0.7;">
+                            Give your artwork a memorable name
+                        </small>
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form_label(form.content) }}
+                        {{ form_widget(form.content, {'attr': {'class': 'form-control'}}) }}
+                        <div class="d-flex justify-content-between mt-2">
+                            <small class="form-text" style="color: var(--accent-light); opacity: 0.7;">
+                                Tell the story behind your creation
+                            </small>
+                            <small id="charCount" style="color: var(--primary-gold);">0/2000 characters</small>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-4">
+                            <div class="file-upload-wrapper">
+                                {{ form_label(form.imageFile) }}
+                                <div class="file-upload-label">
+                                    <i class="fas fa-cloud-upload-alt fa-2x mb-2"></i><br>
+                                    <span>Click to upload image</span><br>
+                                    <small>PNG, JPG, GIF up to 5MB</small>
+                                </div>
+                                {{ form_widget(form.imageFile, {'attr': {'class': 'file-upload-input'}}) }}
+                            </div>
+                            <div class="preview-container">
+                                <img id="imagePreview" class="image-preview" alt="Image preview">
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6 mb-4">
+                            <div class="file-upload-wrapper">
+                                {{ form_label(form.audioFile) }}
+                                <div class="file-upload-label audio-upload-label">
+                                    <i class="fas fa-music fa-2x mb-2"></i><br>
+                                    <span>Add background music (optional)</span><br>
+                                    <small>MP3, WAV up to 10MB</small>
+                                </div>
+                                {{ form_widget(form.audioFile, {'attr': {'class': 'file-upload-input'}}) }}
+                            </div>
+                            <div class="preview-container">
+                                <audio id="audioPreview" class="audio-preview" controls style="display: none;">
+                                    Your browser does not support the audio element.
+                                </audio>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form_label(form.tags) }}
+                        {{ form_widget(form.tags, {'attr': {'class': 'form-control', 'id': 'tagsInput'}}) }}
+                        <div class="tag-suggestions">
+                            <span class="tag-suggestion" onclick="addTag('fantasy')">fantasy</span>
+                            <span class="tag-suggestion" onclick="addTag('digital-art')">digital-art</span>
+                            <span class="tag-suggestion" onclick="addTag('illustration')">illustration</span>
+                            <span class="tag-suggestion" onclick="addTag('character-design')">character-design</span>
+                            <span class="tag-suggestion" onclick="addTag('landscape')">landscape</span>
+                            <span class="tag-suggestion" onclick="addTag('concept-art')">concept-art</span>
+                            <span class="tag-suggestion" onclick="addTag('magic')">magic</span>
+                            <span class="tag-suggestion" onclick="addTag('dragon')">dragon</span>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        {{ form_label(form.status) }}
+                        {{ form_widget(form.status, {'attr': {'class': 'form-select form-select-lg'}}) }}
+                        <small class="form-text" style="color: var(--accent-light); opacity: 0.7;">
+                            Choose who can see your artwork
+                        </small>
+                    </div>
+                    
+                    <div class="form-buttons">
+                        <a href="{{ path('profile') }}" class="btn-cancel">
+                            <i class="fas fa-times"></i> Cancel
+                        </a>
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-sparkles"></i> Publish Artwork
+                        </button>
+                    </div>
+                    
+                    {{ form_end(form) }}
+                </div>
+            </div>
+            
+            <div class="text-center mt-4">
+                <p style="color: var(--accent-light); opacity: 0.7;">
+                    <i class="fas fa-lightbulb"></i> Pro tip: Add tags to help others discover your artwork
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block javascripts %}
+{{ parent() }}
+<script>
+    // Image preview
+    document.getElementById('{{ form.imageFile.vars.id }}').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const preview = document.getElementById('imagePreview');
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+            }
+            reader.readAsDataURL(file);
+        }
+    });
+    
+    // Audio preview
+    document.getElementById('{{ form.audioFile.vars.id }}').addEventListener('change', function(e) {
+        const file = e.target.files[0];
+        if (file) {
+            const url = URL.createObjectURL(file);
+            const audioPreview = document.getElementById('audioPreview');
+            audioPreview.src = url;
+            audioPreview.style.display = 'block';
+        }
+    });
+    
+    // Character counter
+    const contentInput = document.getElementById('{{ form.content.vars.id }}');
+    const charCount = document.getElementById('charCount');
+    
+    contentInput.addEventListener('input', function() {
+        charCount.textContent = contentInput.value.length + '/2000 characters';
+        if (contentInput.value.length > 2000) {
+            charCount.style.color = 'var(--primary-pink)';
+        } else {
+            charCount.style.color = 'var(--primary-gold)';
+        }
+    });
+    
+    // Tag suggestions
+    function addTag(tag) {
+        const tagsInput = document.getElementById('tagsInput');
+        const currentTags = tagsInput.value.split(',').map(t => t.trim()).filter(t => t);
+        
+        if (!currentTags.includes(tag)) {
+            if (currentTags.length > 0) {
+                tagsInput.value += ', ' + tag;
+            } else {
+                tagsInput.value = tag;
+            }
+        }
+    }
+    
+    // Form validation
+    document.getElementById('postForm').addEventListener('submit', function(e) {
+        const imageInput = document.getElementById('{{ form.imageFile.vars.id }}');
+        const titleInput = document.getElementById('{{ form.title_post.vars.id }}');
+        const contentInput = document.getElementById('{{ form.content.vars.id }}');
+        
+        let isValid = true;
+        
+        if (!imageInput.files[0]) {
+            alert('Please select an image for your artwork');
+            isValid = false;
+        }
+        
+        if (!titleInput.value.trim()) {
+            alert('Please enter a title for your artwork');
+            isValid = false;
+        }
+        
+        if (!contentInput.value.trim() || contentInput.value.length < 10) {
+            alert('Please write a description (at least 10 characters)');
+            isValid = false;
+        }
+        
+        if (!isValid) {
+            e.preventDefault();
+        }
+    });
+    
+    // Initialize character count
+    charCount.textContent = contentInput.value.length + '/2000 characters';
+</script>
+{% endblock %}

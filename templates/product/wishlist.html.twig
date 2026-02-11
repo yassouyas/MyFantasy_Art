@@ -1,0 +1,116 @@
+
+{% extends 'base.html.twig' %}
+
+{% block title %}My Wishlist - MyFantasy Marketplace{% endblock %}
+
+{% block body %}
+<div class="wishlist-page-container">
+    <div class="container">
+        <h1 class="fairy-title text-center mb-4">My Magical Wishlist</h1>
+        
+        {% if wishlistItems|length > 0 %}
+        <div class="row">
+            {% for item in wishlistItems %}
+            <div class="col-lg-4 col-md-6 mb-4">
+                <div class="wishlist-item fairy-card">
+                    <div class="wishlist-item-image">
+                        <img src="{{ item.image }}" alt="{{ item.title }}" class="img-fluid">
+                        <button class="remove-wishlist-btn" onclick="removeFromWishlist({{ item.id }})">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                    <div class="wishlist-item-info p-3">
+                        <h5 class="mb-2">{{ item.title }}</h5>
+                        <p class="text-muted mb-2">by {{ item.artist }}</p>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="price">${{ item.price|number_format(2) }} CAD</span>
+                            <button class="add-to-cart-btn-sm" onclick="addToCart({{ item.id }})">
+                                <i class="fas fa-shopping-cart"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-heart fa-4x mb-3" style="color: var(--primary-purple);"></i>
+            <h3>Your wishlist is empty</h3>
+            <p class="mb-4">Add magical artworks to your wishlist!</p>
+            <a href="{{ path('product') }}" class="primary-btn">
+                <i class="fas fa-store"></i> Browse Marketplace
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .wishlist-page-container {
+        padding: 30px 0;
+    }
+    
+    .wishlist-item {
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid rgba(212, 160, 69, 0.2);
+    }
+    
+    .wishlist-item:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 10px 20px rgba(184, 165, 243, 0.2);
+    }
+    
+    .wishlist-item-image {
+        position: relative;
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .wishlist-item-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .remove-wishlist-btn {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 30px;
+        height: 30px;
+        border-radius: 50%;
+        background: rgba(231, 76, 60, 0.9);
+        color: white;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .remove-wishlist-btn:hover {
+        transform: scale(1.1);
+        background: #E74C3C;
+    }
+    
+    .add-to-cart-btn-sm {
+        padding: 6px 12px;
+        background: rgba(212, 160, 69, 0.8);
+        color: white;
+        border: none;
+        border-radius: 15px;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+    
+    .add-to-cart-btn-sm:hover {
+        background: var(--primary-gold);
+        transform: translateY(-2px);
+    }
+</style>
+{% endblock %}

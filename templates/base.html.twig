@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="zxx" class="no-js">
+<head>
+    <!-- Mobile Specific Meta -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <!-- Favicon-->
+    <link rel="shortcut icon" href="{{ asset('img/fav.png') }}">
+    <!-- Author Meta -->
+    <meta name="author" content="MyFantasy">
+    <!-- Meta Description -->
+    <meta name="description" content="Plateforme Art & Fantasy - Partager, vendre et découvrir des œuvres fantastiques">
+    <!-- Meta Keyword -->
+    <meta name="keywords" content="art, fantasy, dessin, peinture, communauté artistique, e-commerce">
+    <!-- meta character set -->
+    <meta charset="UTF-8">
+    <!-- Site Title -->
+    <title>{% block title %}MyFantasy - Art & Fantasy{% endblock %}</title>
+
+    <link href="https://fonts.googleapis.com/css?family=Cinzel:400,700|Cormorant+Garamond:300,400,600|Uncial+Antiqua&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!--
+    CSS
+    ============================================= -->
+    <link rel="stylesheet" href="{{ asset('css/linearicons.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/font-awesome.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/bootstrap.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/magnific-popup.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/nice-select.css') }}">                    
+    <link rel="stylesheet" href="{{ asset('css/animate.min.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/owl.carousel.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/main.css') }}">
+    
+    <style>
+        :root {
+            --primary-gold: #D4A045;
+            --primary-purple: #B8A5F3;
+            --primary-brown: #B07547;
+            --primary-pink: #C79488;
+            --accent-purple: #955494;
+            --accent-dark: #1a0a2a;
+            --accent-light: #f5f1e8;
+            --accent-blue: #3498db;
+            --fantasy-green: #5CDB95;
+            --fantasy-teal: #379683;
+            --magic-blue: #05386B;
+        }
+        
+        /* Fond féerique avec image - RÉDUIT L'OVERLAY */
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            color: var(--accent-light);
+            min-height: 100vh;
+            position: relative;
+            overflow-x: hidden;
+            background: 
+                url("{{ asset('images/try1 (2).jfif') }}") 
+                center center / cover no-repeat fixed;
+            /* Suppression des gradients lourds pour voir plus l'image */
+        }
+        
+        /* Overlay féerique sur l'image - RÉDUIT L'OPACITÉ */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(184, 165, 243, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(212, 160, 69, 0.05) 0%, transparent 50%),
+                linear-gradient(to bottom, rgba(12, 5, 32, 0.4), rgba(26, 10, 42, 0.5));
+            /* Réduit de 0.85 à 0.4 et 0.9 à 0.5 */
+            z-index: -1;
+            animation: fairyGlow 15s ease-in-out infinite alternate;
+        }
+        
+        @keyframes fairyGlow {
+            0% { opacity: 0.3; }
+            50% { opacity: 0.5; }
+            100% { opacity: 0.3; }
+        }
+        
+        /* Effet de particules féeriques - PLUS CLAIR */
+        .fairy-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(184, 165, 243, 0.3), transparent);
+            /* Réduit l'opacité de 0.6 à 0.3 */
+            border-radius: 50%;
+            animation: floatParticle linear infinite;
+        }
+        
+        @keyframes floatParticle {
+            0% {
+                transform: translateY(100vh) translateX(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.5;
+            }
+            90% {
+                opacity: 0.5;
+            }
+            100% {
+                transform: translateY(-100px) translateX(100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Header plus transparent */
+        #header {
+            background: rgba(42, 29, 10, 0.7);
+            /* Réduit de 0.85 à 0.7 */
+            backdrop-filter: blur(15px);
+            border-bottom: 2px solid rgba(212, 160, 69, 0.4);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 20px rgba(238, 166, 166, 0.2);
+            height: 70px;
+        }
+        
+        #header:hover {
+            background: rgba(42, 29, 10, 0.8);
+            border-bottom: 2px solid var(--primary-gold);
+        }
+        
+        /* Logo centré à gauche */
+        #logo {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        #logo img {
+            height: 50px;
+            filter: 
+                drop-shadow(0 0 8px rgba(212, 160, 69, 0.5))
+                drop-shadow(0 0 15px rgba(184, 165, 243, 0.3));
+            transition: all 0.4s ease;
+        }
+        
+        #logo img:hover {
+            transform: scale(1.05);
+            filter: 
+                drop-shadow(0 0 12px rgba(212, 160, 69, 0.7))
+                drop-shadow(0 0 25px rgba(184, 165, 243, 0.5));
+        }
+        /* Logo qui remplit tout le cercle */
+        .logo-circle-full {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 2px solid rgba(212, 160, 69, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            z-index: 2;
+            box-shadow: 
+                0 4px 15px rgba(0, 0, 0, 0.2),
+                inset 0 0 10px rgba(212, 160, 69, 0.1);
+            transition: all 0.4s ease;
+            background: rgba(42, 29, 10, 0.3); /* Fond subtil */
+        }
+
+        .logo-circle-full:hover {
+            transform: scale(1.05) rotate(5deg);
+            border-color: var(--primary-gold);
+            border-width: 3px;
+            box-shadow: 
+                0 0 20px rgba(212, 160, 69, 0.5),
+                0 0 40px rgba(184, 165, 243, 0.3),
+                inset 0 0 15px rgba(212, 160, 69, 0.2);
+        }
+
+        /* L'image qui remplit tout le cercle */
+        .full-circle-logo {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* IMPORTANT: couvre tout l'espace */
+            object-position: center;
+            border-radius: 50%;
+            transition: all 0.3s ease;
+            filter: brightness(1.1) contrast(1.1);
+        }
+
+        .logo-circle-full:hover .full-circle-logo {
+            transform: scale(1.05);
+            filter: brightness(1.2) contrast(1.2) drop-shadow(0 0 5px rgba(212, 160, 69, 0.3));
+        }
+
+        /* Texte derrière le logo */
+        .logo-text-behind {
+            position: absolute;
+            left:   80px; /* Ajustez selon la taille de votre cercle */
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .fantasy-text {
+            font-family: 'Uncial Antiqua', cursive;
+            font-size: 1.8rem;
+            color: rgba(212, 160, 69, 0.7);
+            text-shadow: 
+                0 0 10px rgba(184, 165, 243, 0.1),
+                2px 2px 4px rgba(0, 0, 0, 0.3);
+            letter-spacing: 3px;
+            white-space: nowrap;
+            transition: all 0.4s ease;
+        }
+
+        #logo:hover .fantasy-text {
+            color: rgba(212, 160, 69, 0.25);
+            text-shadow: 
+                0 0 15px rgba(184, 165, 243, 0.2),
+                0 0 25px rgba(212, 160, 69, 0.1);
+        }
+
+        /* Effet de halo autour du cercle */
+        .logo-circle-full::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: -5px;
+            right: -5px;
+            bottom: -5px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212, 160, 69, 0.1), transparent 70%);
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .logo-circle-full:hover::after {
+            opacity: 1;
+        }
+        
+        
+        /* Navigation compacte à droite - PLUS CLAIR */
+        #nav-menu-container {
+            position: absolute;
+            right: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+        }
+        
+        .nav-menu {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        
+        .nav-menu > li {
+            position: relative;
+        }
+        
+        .nav-menu > li > a {
+            color: var(--accent-light);
+            text-decoration: none;
+            font-family: 'Cinzel', serif;
+            font-size: 0.9rem;
+            font-weight: 500;
+            padding: 8px 12px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+            white-space: nowrap;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+            /* Ajouté pour meilleure lisibilité */
+        }
+        
+        .nav-menu > li > a::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(184, 165, 243, 0.1), transparent);
+            /* Réduit de 0.2 à 0.1 */
+            transition: left 0.5s ease;
+        }
+        
+        .nav-menu > li > a:hover::before {
+            left: 100%;
+        }
+        
+        .nav-menu > li > a:hover {
+            background: rgba(184, 165, 243, 0.1);
+            /* Réduit de 0.15 à 0.1 */
+            color: var(--primary-purple);
+            transform: translateY(-1px);
+        }
+        
+        .menu-active > a {
+            background: rgba(212, 160, 69, 0.15) !important;
+            /* Réduit de 0.2 à 0.15 */
+            color: var(--primary-gold) !important;
+            border: 1px solid rgba(212, 160, 69, 0.3);
+        }
+        
+        /* Bouton Upload plus petit - PLUS TRANSPARENT */
+        .upload-btn {
+            background: linear-gradient(45deg, rgba(212, 160, 69, 0.8), rgba(149, 84, 148, 0.8));
+            /* Ajouté opacité 0.8 */
+            color: white !important;
+            padding: 6px 12px !important;
+            border-radius: 15px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-family: 'Cinzel', serif;
+            position: relative;
+            overflow: hidden;
+            font-size: 0.85rem;
+            margin-left: 8px;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+        
+        .upload-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .upload-btn:hover::before {
+            left: 100%;
+        }
+        
+        .upload-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(184, 165, 243, 0.3);
+        }
+        
+        /* Avatar utilisateur plus petit */
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(45deg, rgba(212, 160, 69, 0.8), rgba(184, 165, 243, 0.8));
+            /* Ajouté opacité */
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid rgba(212, 160, 69, 0.3);
+            margin-left: 8px;
+            font-size: 0.9rem;
+        }
+        
+        .user-avatar:hover {
+            transform: scale(1.1) rotate(5deg);
+            box-shadow: 0 0 10px rgba(184, 165, 243, 0.3);
+            border-color: var(--primary-purple);
+        }
+        
+        /* Menu déroulant compact - PLUS TRANSPARENT */
+        .menu-has-children ul {
+            background: rgba(42, 22, 10, 0.9);
+            /* Réduit de 0.95 à 0.9 */
+            border: 1px solid rgba(212, 160, 69, 0.5);
+            min-width: 180px;
+            padding: 8px 0;
+            box-shadow: 0 10px 25px rgba(255, 186, 130, 0.3);
+            /* Réduit de 0.5 à 0.3 */
+            border-radius: 8px;
+            backdrop-filter: blur(15px);
+            transform-origin: top right;
+        }
+        
+        .menu-has-children ul li a {
+            color: var(--accent-light) !important;
+            padding: 8px 15px !important;
+            font-size: 0.9rem !important;
+            border-bottom: 1px solid rgba(184, 165, 243, 0.1);
+            transition: all 0.3s ease;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .menu-has-children ul li a:hover {
+            background: linear-gradient(90deg, rgba(184, 165, 243, 0.1), transparent);
+            /* Réduit de 0.15 à 0.1 */
+            color: var(--primary-purple) !important;
+            padding-left: 18px !important;
+        }
+        
+        /* Main Content avec PLUS DE TRANSPARENCE */
+        main {
+            min-height: calc(100vh - 300px);
+            position: relative;
+            padding-top: 20px;
+        }
+        
+        /* Conteneur de contenu - PLUS TRANSPARENT */
+        .content-wrapper {
+            background: rgba(72, 34, 3, 0.44);
+            /* Réduit de 0.12 à 0.08 */
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            margin: 20px auto;
+            padding: 30px;
+            max-width: 1400px;
+            border: 1px solid rgba(184, 165, 243, 0.1);
+            /* Réduit de 0.2 à 0.1 */
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            /* Réduit de 0.3 à 0.2 */
+        }
+        
+        /* Footer féerique - PLUS CLAIR */
+       /* Footer plus petit */
+    .footer-area {
+        background: rgba(72, 34, 3, 0.44) !important;
+        border-top: 1px solid rgba(212, 160, 69, 0.3); /* Bordure plus fine */
+        padding: 1.5rem 0 !important; /* Réduit de 3rem à 1.5rem */
+        margin-top: 2rem; /* Réduit de 4rem à 2rem */
+        position: relative;
+    }
+
+    .footer-area::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgba(184, 165, 243, 0.3), transparent);
+    }
+
+    .single-footer-widget {
+        margin-bottom: 1rem; /* Réduit l'espacement */
+    }
+
+    .footer-title-sm {
+        color: var(--primary-gold) !important;
+        font-family: 'Cinzel', serif;
+        font-size: 0.9rem !important; /* Taille réduite */
+        margin-bottom: 0.8rem !important; /* Marge réduite */
+        position: relative;
+        display: inline-block;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .footer-title-sm::after {
+        content: '';
+        position: absolute;
+        bottom: -3px;
+        left: 0;
+        width: 25px; /* Ligne plus courte */
+        height: 1px; /* Ligne plus fine */
+        background: linear-gradient(90deg, var(--primary-gold), transparent);
+    }
+
+    .footer-text-sm {
+        color: rgba(245, 241, 232, 0.8) !important;
+        font-size: 0.8rem !important; /* Texte plus petit */
+        line-height: 1.4 !important; /* Hauteur de ligne réduite */
+        margin-bottom: 0.8rem !important; /* Marge réduite */
+    }
+
+    .footer-copyright {
+        color: rgba(200, 185, 224, 0.7) !important;
+        font-size: 0.75rem !important; /* Texte très petit */
+        margin-top: 0.5rem;
+        padding-top: 0.5rem;
+        border-top: 1px solid rgba(184, 165, 243, 0.1);
+    }
+
+    .footer-copyright small {
+        font-size: 0.7rem !important;
+        opacity: 0.8;
+    }
+
+    .footer-social-sm a {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 30px !important; /* Icônes plus petites */
+        height: 30px !important; /* Icônes plus petites */
+        background: rgba(149, 84, 148, 0.1) !important; /* Fond plus subtil */
+        color: var(--accent-light);
+        font-size: 0.9rem !important; /* Icônes plus petites */
+        margin: 0 0.3rem !important; /* Espacement réduit */
+        border-radius: 50%;
+        transition: all 0.3s ease;
+        border: 1px solid transparent;
+    }
+
+    .footer-social-sm a:hover {
+        background: rgba(184, 165, 243, 0.15) !important;
+        transform: translateY(-2px);
+        border-color: rgba(184, 165, 243, 0.3);
+        box-shadow: 0 3px 8px rgba(184, 165, 243, 0.15);
+    }
+
+    .footer-powered {
+        color: rgba(200, 185, 224, 0.6) !important;
+        font-size: 0.7rem !important; /* Texte très petit */
+        margin-top: 0.5rem;
+    }
+
+    /* Newsletter plus petite */
+    .newsletter-sm .form-control-sm {
+        height: 35px !important; /* Champ plus petit */
+        font-size: 0.85rem !important;
+        padding: 0.3rem 0.8rem !important;
+        background: rgba(255, 255, 255, 0.1) !important;
+        border: 1px solid rgba(212, 160, 69, 0.3) !important;
+        color: var(--accent-light) !important;
+        border-radius: 4px 0 0 4px !important;
+    }
+
+    .newsletter-sm .form-control-sm::placeholder {
+        color: rgba(245, 241, 232, 0.6) !important;
+        font-size: 0.85rem !important;
+    }
+
+    .primary-btn-sm {
+        background: linear-gradient(45deg, rgba(212, 160, 69, 0.9), rgba(176, 117, 71, 0.9)) !important;
+        color: var(--accent-light) !important;
+        border: none !important;
+        border-radius: 0 4px 4px 0 !important;
+        font-family: 'Cinzel', serif !important;
+        font-weight: 500 !important;
+        padding: 0.4rem 1rem !important; /* Bouton plus petit */
+        font-size: 0.85rem !important;
+        transition: all 0.3s ease !important;
+        height: 35px !important;
+    }
+
+    .primary-btn-sm:hover {
+        background: linear-gradient(45deg, var(--primary-gold), var(--primary-brown)) !important;
+        transform: none !important;
+    }
+
+    /* Responsive pour le footer réduit */
+    @media (max-width: 992px) {
+        .footer-area {
+            padding: 1.2rem 0 !important;
+        }
+
+        .single-footer-widget {
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-title-sm {
+            font-size: 0.85rem !important;
+        }
+
+        .footer-text-sm {
+            font-size: 0.75rem !important;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .footer-area {
+            padding: 1rem 0 !important;
+            margin-top: 1.5rem !important;
+        }
+
+        .footer-social-sm a {
+            width: 28px !important;
+            height: 28px !important;
+            font-size: 0.8rem !important;
+            margin: 0 0.2rem !important;
+        }
+
+        .newsletter-sm .form-control-sm {
+            height: 32px !important;
+            font-size: 0.8rem !important;
+        }
+
+        .primary-btn-sm {
+            height: 32px !important;
+            padding: 0.3rem 0.8rem !important;
+            font-size: 0.8rem !important;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .footer-area {
+            padding: 0.8rem 0 !important;
+        }
+
+        .row > div {
+            margin-bottom: 1.2rem;
+        }
+
+        .footer-title-sm {
+            font-size: 0.8rem !important;
+        }
+
+        .footer-text-sm {
+            font-size: 0.7rem !important;
+        }
+
+        .footer-copyright {
+            font-size: 0.7rem !important;
+        }
+    }
+        
+        /* Boutons magiques - PLUS CLAIR */
+        .primary-btn {
+            background: linear-gradient(45deg, rgba(212, 160, 69, 0.9), rgba(176, 117, 71, 0.9)) !important;
+            color: var(--accent-light) !important;
+            border: none !important;
+            border-radius: 25px !important;
+            font-family: 'Cinzel', serif !important;
+            font-weight: 600 !important;
+            padding: 0.8rem 2rem !important;
+            font-size: 1rem !important;
+            transition: all 0.3s ease !important;
+            position: relative !important;
+            overflow: hidden !important;
+        }
+        
+        .primary-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+        
+        .primary-btn:hover::before {
+            left: 100%;
+        }
+        
+        .primary-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(212, 160, 69, 0.3) !important;
+        }
+        
+        /* Titres féeriques - PLUS VISIBLES */
+        .fairy-title {
+            font-family: 'Uncial Antiqua', cursive;
+            color: var(--primary-gold);
+            text-shadow: 
+                0 0 10px rgba(212, 160, 69, 0.7),
+                0 0 20px rgba(184, 165, 243, 0.5),
+                2px 2px 4px rgba(0, 0, 0, 0.5);
+            /* Ajouté ombre noire pour contraste */
+            letter-spacing: 1px;
+            position: relative;
+            display: inline-block;
+            padding-bottom: 10px;
+        }
+        
+        .fairy-title::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, var(--primary-gold), var(--primary-purple), transparent);
+        }
+        
+        /* Styles pour le texte dans le contenu */
+        h1, h2, h3, h4, h5, h6 {
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.5);
+        }
+        
+        p, li, span {
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+        
+        /* Responsive */
+        @media (max-width: 1200px) {
+            .nav-menu > li > a {
+                font-size: 0.85rem;
+                padding: 6px 10px;
+            }
+            
+            .upload-btn {
+                padding: 5px 10px !important;
+                font-size: 0.8rem;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            #logo {
+                position: static;
+                transform: none;
+                margin-bottom: 10px;
+            }
+            
+            #nav-menu-container {
+                position: static;
+                transform: none;
+                margin-top: 10px;
+            }
+            
+            .nav-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 4px;
+            }
+            
+            #header {
+                height: auto;
+                padding: 10px 0;
+            }
+            
+            .nav-menu > li > a {
+                font-size: 0.8rem;
+                padding: 5px 8px;
+            }
+            
+            .upload-btn {
+                padding: 4px 8px !important;
+                font-size: 0.75rem;
+            }
+            
+            .user-avatar {
+                width: 28px;
+                height: 28px;
+                font-size: 0.8rem;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 15px;
+            }
+            
+            .content-wrapper {
+                padding: 20px;
+                margin: 15px;
+            }
+            
+            .nav-menu {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .nav-menu > li {
+                width: 100%;
+            }
+            
+            .nav-menu > li > a {
+                justify-content: center;
+                padding: 8px !important;
+            }
+            
+            .upload-btn {
+                width: 100%;
+                justify-content: center;
+                margin-left: 0;
+                margin-top: 5px;
+            }
+            
+            .user-avatar {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+        
+        /* Animation de scintillement pour les éléments féeriques */
+        @keyframes sparkle {
+            0%, 100% { opacity: 0.3; }
+            50% { opacity: 0.7; }
+        }
+        
+        .sparkle {
+            animation: sparkle 2s ease-in-out infinite;
+        }
+        
+        /* Amélioration de la lisibilité générale */
+        .text-white, .text-light {
+            text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+        }
+        /* AJOUTEZ CE CSS À LA FIN DE VOTRE BALISE <style> DANS base.html.twig */
+
+/* Styles pour les icônes de wishlist et cart */
+.nav-icon-link {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: rgba(184, 165, 243, 0.1);
+    border: 1px solid rgba(184, 165, 243, 0.3);
+    transition: all 0.3s ease;
+    margin: 0 5px;
+}
+
+.nav-icon-link:hover {
+    background: rgba(184, 165, 243, 0.2);
+    border-color: var(--primary-purple);
+    transform: translateY(-2px) scale(1.1);
+}
+
+.nav-icon-link .fas {
+    font-size: 1.1rem;
+    color: var(--accent-light);
+}
+
+.nav-icon-link:hover .fas {
+    color: var(--primary-purple);
+}
+
+/* Badge pour les compteurs */
+.badge-icon {
+    position: absolute;
+    top: -5px;
+    right: -5px;
+    background: linear-gradient(45deg, var(--primary-gold), var(--accent-purple));
+    color: white;
+    font-size: 0.7rem;
+    font-weight: bold;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--accent-dark);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+    animation: badgePulse 2s infinite;
+}
+
+@keyframes badgePulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.1); }
+}
+
+/* Style spécial pour le panier quand il a des items */
+.nav-icon-link.cart-has-items .fas {
+    color: var(--primary-gold);
+}
+
+.nav-icon-link.cart-has-items:hover .fas {
+    color: var(--accent-light);
+}
+
+/* Style spécial pour la wishlist quand elle a des items */
+.nav-icon-link.wishlist-has-items .fas {
+    color: #E74C3C;
+}
+
+.nav-icon-link.wishlist-has-items:hover .fas {
+    color: #FF6B6B;
+}
+    </style>
+    
+    {% block stylesheets %}{% endblock %}
+</head>
+<body>
+    <!-- Particules féeriques -->
+    <div class="fairy-particles" id="fairyParticles"></div>
+    
+    <!-- Header -->
+    <header id="header" id="home">
+        <div class="container">
+            <div class="row align-items-center justify-content-between d-flex">
+                <div id="logo">
+    <a href="{{ path('home') }}" style="text-decoration: none; display: flex; align-items: center; gap: 15px; position: relative;">
+        <!-- Cercle avec le logo qui remplit tout -->
+        <div class="logo-circle-full">
+            <img src="{{ asset('images/logo1.png') }}" alt="MyFantasy" class="full-circle-logo">
+        </div>
+        
+        <!-- Texte MyFantasy derrière -->
+        <div class="logo-text-behind">
+            <span class="fantasy-text">MyFantasy</span>
+        </div>
+    </a>
+</div>
+                
+                <nav id="nav-menu-container">
+                    <ul class="nav-menu">
+                        <li class="{{ app.request.get('_route') == 'home' ? 'menu-active' : '' }}">
+                            <a href="{{ path('home') }}">
+                                <i class="fas fa-castle sparkle"></i> Gallery
+                            </a>
+                        </li>
+                        <li class="{{ app.request.get('_route') == 'events' ? 'menu-active' : '' }}">
+                            <a href="{{ path('events') }}">
+                                <i class="fas fa-calendar-star sparkle"></i> Events
+                            </a>
+                        </li>
+                        <li class="{{ app.request.get('_route') == 'product' ? 'menu-active' : '' }}">
+                            <a href="{{ path('product') }}">
+                                <i class="fas fa-gem sparkle"></i> Marketplace
+                            </a>
+                        </li>
+                        <li class="{{ app.request.get('_route') == 'jobs' ? 'menu-active' : '' }}">
+                            <a href="{{ path('jobs') }}">
+                                <i class="fas fa-users sparkle"></i> Community
+                            </a>
+                        </li>
+                        <li class="menu-has-children {{ app.request.get('_route') == 'centre' ? 'menu-active' : '' }}">
+                            <a href="#">
+                                <i class="fas fa-book-spells sparkle"></i> Ressources
+                            </a>
+                            <ul>
+                                <li><a href="{{ path('centre') }}"><i class="fas fa-tower"></i> Training Center</a></li>
+                                 <li><a href="{{ path('videos') }}"><i class="fas fa-tower"></i> Videos</a></li>
+                            </ul>
+                        </li>
+                        <li>
+                            <button class="upload-btn" onclick="showUploadModal()">
+                                <i class="fas fa-cloud-upload-alt"></i> Upload
+                            </button>
+                        </li>
+                        <li class="user-avatar" {{ app.request.get('_route') == 'profile' ? 'menu-active' : '' }}"">
+                        <a href="{{ path('profile') }}">
+                            <i class="fas fa-wizard"></i>
+                        </a>
+                        </li>
+                        <li class="{{ app.request.get('_route') == 'wishlist' ? 'menu-active' : '' }}">
+                            <a href="{{ path('wishlist') }}" class="nav-icon-link" title="My Wishlist">
+                                <i class="fas fa-heart sparkle"></i>
+                                <span class="badge-icon" id="wishlist-count">0</span>
+                            </a>
+                        </li>
+                        
+                        <li class="{{ app.request.get('_route') == 'cart' ? 'menu-active' : '' }}">
+                            <a href="{{ path('cart') }}" class="nav-icon-link" title="Shopping Cart">
+                                <i class="fas fa-shopping-cart sparkle"></i>
+                                <span class="badge-icon" id="cart-count">
+                                    {% if app.session.get('cart_items_count') %}
+                                        {{ app.session.get('cart_items_count') }}
+                                    {% else %}
+                                        0
+                                    {% endif %}
+                                </span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main>
+        <div class="content-wrapper">
+            {% block body %}{% endblock %}
+        </div>
+    </main>
+
+       <!-- Footer -->
+    <footer class="footer-area section-gap">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-5 col-md-6 col-sm-6">
+                    <div class="single-footer-widget">
+                        <h6 class="footer-title-sm">MyFantasy Realm</h6>
+                        <p class="footer-text-sm">
+                            Where imagination meets reality. A mystical platform for fantasy artists to share, sell, and discover breathtaking artworks from magical realms.
+                        </p>
+                        <p class="footer-copyright">
+                            &copy; {{ "now"|date("Y") }} MyFantasy Art & Fantasy. All rights reserved.<br>
+                            <small>All artworks are protected by ancient spells and copyright magic.</small>
+                        </p>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-md-6 col-sm-6">
+                    <div class="single-footer-widget">
+                        <h6 class="footer-title-sm">Magical Newsletter</h6>
+                        <p class="footer-text-sm">Subscribe to receive mystical updates</p>
+                        <div id="mc_embed_signup" class="newsletter-sm">
+                            <form action="#" method="post" class="form-inline">
+                                <input class="form-control form-control-sm" name="email" placeholder="Enter your magical email" onfocus="this.placeholder = ''" onblur="this.placeholder = 'Enter your magical email'" required="" type="email">
+                                <button class="click-btn primary-btn-sm"><span class="fas fa-paper-plane"></span></button>
+                            </form>
+                        </div>
+                    </div>
+                </div>                        
+                <div class="col-lg-3 col-md-12 col-sm-6 social-widget">
+                    <div class="single-footer-widget">
+                        <h6 class="footer-title-sm">Join our Coven</h6>
+                        <p class="footer-text-sm">Follow our magical journey</p>
+                        <div class="footer-social footer-social-sm d-flex align-items-center">
+                            <a href="#"><i class="fab fa-instagram"></i></a>
+                            <a href="#"><i class="fab fa-twitter"></i></a>
+                            <a href="#"><i class="fab fa-discord"></i></a>
+                            <a href="#"><i class="fab fa-patreon"></i></a>
+                        </div>
+                        <p class="footer-powered mt-2">
+                            <small><i class="fas fa-crystal"></i> Powered by ancient web magic</small>
+                        </p>
+                    </div>
+                </div>                            
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript -->
+    <script src="{{ asset('js/vendor/jquery-2.2.4.min.js') }}"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+    <script src="{{ asset('js/vendor/bootstrap.min.js') }}"></script>            
+    <script src="{{ asset('js/easing.min.js') }}"></script>            
+    <script src="{{ asset('js/hoverIntent.js') }}"></script>
+    <script src="{{ asset('js/superfish.min.js') }}"></script>    
+    <script src="{{ asset('js/jquery.ajaxchimp.min.js') }}"></script>
+    <script src="{{ asset('js/jquery.magnific-popup.min.js') }}"></script>    
+    <script src="{{ asset('js/owl.carousel.min.js') }}"></script>    
+    <script src="{{ asset('js/imagesloaded.pkgd.min.js') }}"></script>
+    <script src="{{ asset('js/justified.min.js') }}"></script>                    
+    <script src="{{ asset('js/jquery.sticky.js') }}"></script>
+    <script src="{{ asset('js/jquery.nice-select.min.js') }}"></script>            
+    <script src="{{ asset('js/parallax.min.js') }}"></script>        
+    <script src="{{ asset('js/mail-script.js') }}"></script>    
+    <script src="{{ asset('js/main.js') }}"></script>
+    
+    <script>
+        // Créer des particules féeriques - PLUS CLAIRES
+        document.addEventListener('DOMContentLoaded', function() {
+            const particlesContainer = document.getElementById('fairyParticles');
+            const particleCount = 20;
+            // Réduit de 30 à 20 particules
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                
+                // Taille aléatoire plus petite
+                const size = Math.random() * 8 + 3;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                
+                // Position de départ aléatoire
+                particle.style.left = `${Math.random() * 100}%`;
+                
+                // Couleurs féeriques plus claires
+                const colors = [
+                    'rgba(184, 165, 243, 0.2)',
+                    'rgba(212, 160, 69, 0.2)', 
+                    'rgba(149, 84, 148, 0.2)',
+                    'rgba(199, 148, 136, 0.2)',
+                    'rgba(92, 219, 149, 0.2)'
+                ];
+                const randomColor = colors[Math.floor(Math.random() * colors.length)];
+                particle.style.background = randomColor;
+                
+                // Animation plus lente
+                const duration = Math.random() * 25 + 15;
+                const delay = Math.random() * 5;
+                particle.style.animation = `floatParticle ${duration}s linear ${delay}s infinite`;
+                
+                particlesContainer.appendChild(particle);
+            }
+            
+            // Effet au survol des cartes
+            const fantasyCards = document.querySelectorAll('.single-service, .single-exibition, .single-events, .single-blog');
+            fantasyCards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                    this.style.boxShadow = '0 15px 30px rgba(184, 165, 243, 0.2)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                    this.style.boxShadow = '';
+                });
+            });
+        });
+        
+        // Fonction pour upload modal
+        function showUploadModal() {
+            alert('✨ Upload your magical artworks! Coming soon... ✨');
+        }
+        
+        // Fonction pour account menu
+        function showAccountMenu() {
+            alert('🔮 Access your magical account! Coming soon... 🔮');
+        }
+        
+        // Header scroll effect
+        let lastScroll = 0;
+        window.addEventListener('scroll', function() {
+            const currentScroll = window.pageYOffset;
+            const header = document.getElementById('header');
+            
+            if (currentScroll > lastScroll && currentScroll > 100) {
+                header.style.transform = 'translateY(-100%)';
+                header.style.transition = 'transform 0.3s ease';
+            } else {
+                header.style.transform = 'translateY(0)';
+            }
+            
+            lastScroll = currentScroll;
+        });
+        
+        // Animation au chargement
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.8s ease';
+            
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+                
+                // Effet de bienvenue
+                setTimeout(() => {
+                    const welcomeMessages = [
+                        "✨ Welcome to MyFantasy Realm! ✨",
+                        "🌟 Discover magical artworks! 🌟",
+                        "🧚 Enter a world of fantasy! 🧚"
+                    ];
+                    const randomMessage = welcomeMessages[Math.floor(Math.random() * welcomeMessages.length)];
+                    console.log(randomMessage);
+                }, 500);
+            }, 100);
+        });
+        
+        // Effet de scintillement aléatoire - PLUS SUBTIL
+        setInterval(() => {
+            const sparkles = document.querySelectorAll('.sparkle');
+            sparkles.forEach(sparkle => {
+                if (Math.random() > 0.8) {
+                    sparkle.style.animation = 'sparkle 0.5s ease-in-out';
+                    setTimeout(() => {
+                        sparkle.style.animation = '';
+                    }, 500);
+                }
+            });
+        }, 3000);
+    </script>
+    
+    {% block javascripts %}{% endblock %}
+</body>
+</html>

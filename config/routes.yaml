@@ -1,0 +1,60 @@
+controllers:
+    resource:
+        path: ../src/Controller/
+        namespace: App\Controller
+    type: attribute
+# config/routes.yaml
+home:
+    path: /
+    controller: App\Controller\HomeController::index
+
+post_index:
+    path: /post
+    controller: App\Controller\PostController::index
+
+post_new:
+    path: /post/new
+    controller: App\Controller\PostController::new
+
+post_show:
+    path: /post/{id}
+    controller: App\Controller\PostController::show
+
+post_edit:
+    path: /post/{id}/edit
+    controller: App\Controller\PostController::edit
+
+post_delete:
+    path: /post/{id}/delete
+    controller: App\Controller\PostController::delete
+    methods: POST
+
+post_create:
+    path: /post/create
+    controller: App\Controller\PostController::createFromProfile
+    methods: POST
+
+blog_index:
+    path: /blog
+    controller: App\Controller\BlogController::index
+
+blog_new:
+    path: /blog/new
+    controller: App\Controller\BlogController::new
+
+blog_show:
+    path: /blog/{id}
+    controller: App\Controller\BlogController::show
+
+blog_edit:
+    path: /blog/{id}/edit
+    controller: App\Controller\BlogController::edit
+
+blog_delete:
+    path: /blog/{id}
+    controller: App\Controller\BlogController::delete
+    methods: POST
+
+profile:
+    path: /profile
+    controller: App\Controller\ProfileController::index

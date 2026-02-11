@@ -1,0 +1,61 @@
+{% extends 'backoffice/base.html.twig' %}
+
+{% block title %}Users{% endblock %}
+
+{% block content %}
+<div class="container-fluid px-4">
+    <h1 class="mt-4">Users</h1>
+
+    <ol class="breadcrumb mb-4">
+        <li class="breadcrumb-item"><a href="#">Dashboard</a></li>
+        <li class="breadcrumb-item active">Users</li>
+    </ol>
+
+    <div class="card mb-4">
+        <div class="card-header">
+            <i class="fas fa-table me-1"></i>
+            Registered users
+        </div>
+
+        <div class="card-body">
+            <table class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Full name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    <tr>
+                        <td>1</td>
+                        <td>Admin User</td>
+                        <td>admin@test.com</td>
+                        <td><span class="badge bg-danger">ADMIN</span></td>
+                        <td><span class="badge bg-success">Active</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>2</td>
+                        <td>Yasmine</td>
+                        <td>yasmine@test.com</td>
+                        <td><span class="badge bg-primary">USER</span></td>
+                        <td><span class="badge bg-success">Active</span></td>
+                    </tr>
+
+                    <tr>
+                        <td>3</td>
+                        <td>Client</td>
+                        <td>client@test.com</td>
+                        <td><span class="badge bg-secondary">USER</span></td>
+                        <td><span class="badge bg-warning">Pending</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

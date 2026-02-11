@@ -1,0 +1,1446 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Events - MyFantasy{% endblock %}
+
+{% block body %}
+<style>
+    /* Styles pour les événements */
+    .events-page {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 20px;
+        padding-top: 30px;
+    }
+
+    .page-header {
+        text-align: center;
+        margin-bottom: 40px;
+        position: relative;
+    }
+
+    .page-header h1 {
+        color: var(--primary-gold);
+        font-family: 'Uncial Antiqua', cursive;
+        font-size: 3rem;
+        margin-bottom: 10px;
+        text-shadow: 0 0 20px rgba(212, 160, 69, 0.5);
+    }
+
+    .page-subtitle {
+        color: var(--accent-light);
+        font-size: 1.2rem;
+        opacity: 0.9;
+        max-width: 600px;
+        margin: 0 auto;
+    }
+
+    /* Filtres */
+    .events-filters {
+        background: rgba(42, 29, 10, 0.3);
+        border-radius: 15px;
+        padding: 20px;
+        margin-bottom: 30px;
+        border: 1px solid rgba(212, 160, 69, 0.2);
+        backdrop-filter: blur(10px);
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .filter-btn {
+        background: rgba(42, 29, 10, 0.5);
+        border: 1px solid rgba(212, 160, 69, 0.3);
+        color: var(--accent-light);
+        padding: 10px 20px;
+        border-radius: 25px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-family: 'Cinzel', serif;
+        font-size: 0.9rem;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+        background: rgba(212, 160, 69, 0.2);
+        color: var(--primary-gold);
+        border-color: var(--primary-gold);
+        transform: translateY(-2px);
+    }
+
+    /* Recherche */
+    .search-box {
+        position: relative;
+        max-width: 500px;
+        margin: 20px auto;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 12px 20px 12px 45px;
+        background: rgba(42, 29, 10, 0.5);
+        border: 1px solid rgba(212, 160, 69, 0.3);
+        border-radius: 25px;
+        color: var(--accent-light);
+        font-size: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: var(--primary-gold);
+        box-shadow: 0 0 15px rgba(212, 160, 69, 0.2);
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 15px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: var(--primary-gold);
+    }
+
+    /* Carte d'événement */
+    .event-card {
+        background: rgba(42, 29, 10, 0.4);
+        border-radius: 15px;
+        overflow: hidden;
+        border: 1px solid rgba(212, 160, 69, 0.3);
+        transition: all 0.3s ease;
+        height: 100%;
+        position: relative;
+    }
+
+    .event-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 15px 30px rgba(184, 165, 243, 0.2);
+        border-color: rgba(212, 160, 69, 0.5);
+    }
+
+    .event-image {
+        height: 200px;
+        overflow: hidden;
+        position: relative;
+    }
+
+    .event-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.5s ease;
+    }
+
+    .event-card:hover .event-image img {
+        transform: scale(1.05);
+    }
+
+    .event-badge {
+        position: absolute;
+        top: 15px;
+        right: 15px;
+        background: rgba(26, 10, 42, 0.9);
+        color: var(--primary-gold);
+        padding: 5px 12px;
+        border-radius: 20px;
+        font-size: 0.8rem;
+        border: 1px solid rgba(212, 160, 69, 0.4);
+        font-weight: 600;
+        z-index: 2;
+    }
+
+    .event-badge.live {
+        background: rgba(92, 219, 149, 0.2);
+        color: var(--fantasy-green);
+        border-color: var(--fantasy-green);
+        animation: pulse 2s infinite;
+    }
+
+    .event-badge.upcoming {
+        background: rgba(212, 160, 69, 0.2);
+        color: var(--primary-gold);
+        border-color: var(--primary-gold);
+    }
+
+    .event-badge.past {
+        background: rgba(184, 165, 243, 0.2);
+        color: var(--primary-purple);
+        border-color: var(--primary-purple);
+    }
+
+    @keyframes pulse {
+        0% { opacity: 0.7; }
+        50% { opacity: 1; }
+        100% { opacity: 0.7; }
+    }
+
+    .event-content {
+        padding: 20px;
+    }
+
+    .event-date {
+        color: var(--primary-gold);
+        font-size: 0.9rem;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .event-title {
+        color: var(--accent-light);
+        font-family: 'Cinzel', serif;
+        font-size: 1.3rem;
+        margin-bottom: 10px;
+        line-height: 1.3;
+    }
+
+    .event-description {
+        color: var(--accent-light);
+        opacity: 0.8;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        margin-bottom: 15px;
+    }
+
+    .event-meta {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-top: 15px;
+        border-top: 1px solid rgba(212, 160, 69, 0.1);
+    }
+
+    .event-location,
+    .event-attendees {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--accent-light);
+        opacity: 0.8;
+        font-size: 0.85rem;
+    }
+
+    .event-location i {
+        color: var(--primary-pink);
+    }
+
+    .event-attendees i {
+        color: var(--fantasy-green);
+    }
+
+    .event-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .event-btn {
+        flex: 1;
+        padding: 10px;
+        border-radius: 8px;
+        border: none;
+        font-family: 'Cinzel', serif;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        text-align: center;
+    }
+
+    .event-btn.primary {
+        background: linear-gradient(45deg, rgba(212, 160, 69, 0.9), rgba(176, 117, 71, 0.9));
+        color: var(--accent-light);
+    }
+
+    .event-btn.primary:hover {
+        background: linear-gradient(45deg, var(--primary-gold), var(--primary-brown));
+        transform: translateY(-2px);
+    }
+
+    .event-btn.secondary {
+        background: rgba(184, 165, 243, 0.2);
+        color: var(--primary-purple);
+        border: 1px solid rgba(184, 165, 243, 0.3);
+    }
+
+    .event-btn.secondary:hover {
+        background: rgba(184, 165, 243, 0.3);
+        transform: translateY(-2px);
+    }
+
+    /* Section Featured Event */
+    .featured-event {
+        background: linear-gradient(135deg, rgba(212, 160, 69, 0.1), rgba(149, 84, 148, 0.1));
+        border-radius: 20px;
+        padding: 30px;
+        margin-bottom: 40px;
+        border: 2px solid rgba(212, 160, 69, 0.3);
+        position: relative;
+        overflow: hidden;
+    }
+
+    .featured-event::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="2" fill="rgba(212,160,69,0.1)"/></svg>');
+        z-index: 0;
+    }
+
+    .featured-content {
+        position: relative;
+        z-index: 1;
+    }
+
+    .featured-badge {
+        display: inline-block;
+        background: linear-gradient(45deg, var(--primary-gold), var(--accent-purple));
+        color: var(--accent-light);
+        padding: 5px 15px;
+        border-radius: 20px;
+        font-size: 0.9rem;
+        margin-bottom: 20px;
+        font-weight: 600;
+    }
+
+    .featured-title {
+        color: var(--primary-gold);
+        font-family: 'Uncial Antiqua', cursive;
+        font-size: 2.5rem;
+        margin-bottom: 15px;
+        line-height: 1.2;
+    }
+
+    .featured-description {
+        color: var(--accent-light);
+        font-size: 1.1rem;
+        line-height: 1.6;
+        margin-bottom: 25px;
+        opacity: 0.9;
+    }
+
+    .featured-details {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        margin-bottom: 25px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .detail-icon {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(212, 160, 69, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--primary-gold);
+        font-size: 1.2rem;
+    }
+
+    .detail-content h4 {
+        color: var(--accent-light);
+        margin: 0 0 5px 0;
+        font-size: 1rem;
+    }
+
+    .detail-content p {
+        color: var(--accent-light);
+        opacity: 0.8;
+        margin: 0;
+        font-size: 0.9rem;
+    }
+
+    /* Section calendrier */
+    .calendar-section {
+        background: rgba(42, 29, 10, 0.3);
+        border-radius: 15px;
+        padding: 25px;
+        margin-top: 40px;
+        border: 1px solid rgba(212, 160, 69, 0.2);
+    }
+
+    .calendar-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+    }
+
+    .calendar-title {
+        color: var(--primary-gold);
+        font-family: 'Cinzel', serif;
+        font-size: 1.3rem;
+    }
+
+    .calendar-nav {
+        display: flex;
+        gap: 10px;
+    }
+
+    .calendar-nav-btn {
+        background: rgba(212, 160, 69, 0.2);
+        border: 1px solid rgba(212, 160, 69, 0.3);
+        color: var(--primary-gold);
+        width: 35px;
+        height: 35px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .calendar-nav-btn:hover {
+        background: rgba(212, 160, 69, 0.3);
+        transform: scale(1.1);
+    }
+
+    .calendar-grid {
+        display: grid;
+        grid-template-columns: repeat(7, 1fr);
+        gap: 5px;
+    }
+
+    .calendar-day {
+        text-align: center;
+        padding: 10px 5px;
+        color: var(--accent-light);
+        font-size: 0.9rem;
+        opacity: 0.7;
+    }
+
+    .calendar-day.active {
+        color: var(--primary-gold);
+        opacity: 1;
+        font-weight: 600;
+    }
+
+    .calendar-date {
+        text-align: center;
+        padding: 8px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        position: relative;
+    }
+
+    .calendar-date:hover {
+        background: rgba(212, 160, 69, 0.1);
+    }
+
+    .calendar-date.has-event {
+        background: rgba(184, 165, 243, 0.1);
+        color: var(--primary-purple);
+        font-weight: 600;
+    }
+
+    .calendar-date.has-event::after {
+        content: '';
+        position: absolute;
+        bottom: 5px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 4px;
+        height: 4px;
+        background: var(--primary-purple);
+        border-radius: 50%;
+    }
+
+    .calendar-date.today {
+        background: rgba(212, 160, 69, 0.2);
+        color: var(--primary-gold);
+        font-weight: 600;
+    }
+
+    /* Pagination */
+    .events-pagination {
+        display: flex;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 40px;
+    }
+
+    .page-btn {
+        background: rgba(42, 29, 10, 0.5);
+        border: 1px solid rgba(212, 160, 69, 0.3);
+        color: var(--accent-light);
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.3s ease;
+    }
+
+    .page-btn:hover,
+    .page-btn.active {
+        background: rgba(212, 160, 69, 0.2);
+        color: var(--primary-gold);
+        border-color: var(--primary-gold);
+    }
+
+    .page-btn.disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    /* Responsive */
+    @media (max-width: 992px) {
+        .events-page {
+            padding: 15px;
+        }
+        
+        .page-header h1 {
+            font-size: 2.5rem;
+        }
+        
+        .featured-title {
+            font-size: 2rem;
+        }
+        
+        .featured-details {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    @media (max-width: 768px) {
+        .page-header h1 {
+            font-size: 2rem;
+        }
+        
+        .filter-tabs {
+            gap: 5px;
+        }
+        
+        .filter-btn {
+            padding: 8px 15px;
+            font-size: 0.8rem;
+        }
+        
+        .event-image {
+            height: 180px;
+        }
+        
+        .event-title {
+            font-size: 1.2rem;
+        }
+        
+        .calendar-grid {
+            gap: 3px;
+        }
+        
+        .calendar-date {
+            padding: 6px;
+            font-size: 0.85rem;
+        }
+    }
+
+    @media (max-width: 576px) {
+        .page-header h1 {
+            font-size: 1.8rem;
+        }
+        
+        .page-subtitle {
+            font-size: 1rem;
+        }
+        
+        .event-actions {
+            flex-direction: column;
+        }
+        
+        .featured-event {
+            padding: 20px;
+        }
+        
+        .featured-title {
+            font-size: 1.8rem;
+        }
+        
+        .calendar-section {
+            padding: 15px;
+        }
+    }
+</style>
+
+<div class="events-page">
+    <!-- En-tête de page -->
+    <div class="page-header">
+        <h1>Magical Events</h1>
+        <p class="page-subtitle">
+            Join mystical gatherings, art competitions, and fantasy workshops in our enchanted realm
+        </p>
+    </div>
+
+    <!-- Barre de recherche -->
+    <div class="search-box">
+        <i class="fas fa-search search-icon"></i>
+        <input type="text" class="search-input" placeholder="Search for mystical events..." onkeyup="searchEvents()" id="eventSearch">
+    </div>
+
+    <!-- Filtres -->
+    <div class="events-filters">
+        <div class="filter-tabs">
+            <button class="filter-btn active" onclick="filterEvents('all')">
+                <i class="fas fa-star"></i> All Events
+            </button>
+            <button class="filter-btn" onclick="filterEvents('live')">
+                <i class="fas fa-broadcast-tower"></i> Live Now
+            </button>
+            <button class="filter-btn" onclick="filterEvents('upcoming')">
+                <i class="fas fa-calendar-alt"></i> Upcoming
+            </button>
+            <button class="filter-btn" onclick="filterEvents('past')">
+                <i class="fas fa-history"></i> Past Events
+            </button>
+            <button class="filter-btn" onclick="filterEvents('workshop')">
+                <i class="fas fa-hat-wizard"></i> Workshops
+            </button>
+            <button class="filter-btn" onclick="filterEvents('competition')">
+                <i class="fas fa-trophy"></i> Competitions
+            </button>
+            <button class="filter-btn" onclick="filterEvents('meetup')">
+                <i class="fas fa-users"></i> Meetups
+            </button>
+        </div>
+    </div>
+
+    <!-- Événement en vedette -->
+    <div class="featured-event">
+        <div class="featured-content">
+            <span class="featured-badge">
+                <i class="fas fa-crown"></i> FEATURED EVENT
+            </span>
+            <h2 class="featured-title">Grand Fantasy Art Gala 2024</h2>
+            <p class="featured-description">
+                An annual celebration of fantasy artistry where the realm's finest creators gather to showcase their most magical works. 
+                Join us for a night of enchantment, awards, and mystical networking.
+            </p>
+            
+            <div class="featured-details">
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-calendar-star"></i>
+                    </div>
+                    <div class="detail-content">
+                        <h4>Date & Time</h4>
+                        <p>June 15, 2024 • 7:00 PM - 11:00 PM</p>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <div class="detail-content">
+                        <h4>Location</h4>
+                        <p>Crystal Palace • The Enchanted Forest</p>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="detail-content">
+                        <h4>Attendees</h4>
+                        <p>245 confirmed • Limited spots available</p>
+                    </div>
+                </div>
+                
+                <div class="detail-item">
+                    <div class="detail-icon">
+                        <i class="fas fa-ticket-alt"></i>
+                    </div>
+                    <div class="detail-content">
+                        <h4>Tickets</h4>
+                        <p>From $49 • VIP packages available</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="event-actions">
+                <button class="event-btn primary" onclick="registerForEvent('gala')">
+                    <i class="fas fa-ticket-alt"></i> Get Tickets
+                </button>
+                <button class="event-btn secondary" onclick="viewEventDetails('gala')">
+                    <i class="fas fa-info-circle"></i> Learn More
+                </button>
+                <button class="event-btn secondary" onclick="shareEvent('gala')">
+                    <i class="fas fa-share-alt"></i> Share
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Grille d'événements -->
+    <h3 style="color: var(--primary-purple); margin-bottom: 25px; font-family: 'Cinzel', serif;">
+        <i class="fas fa-calendar-week"></i> Upcoming Events
+    </h3>
+    
+    <div class="row g-4" id="eventsGrid">
+        <!-- Événement 1 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="event-card" data-category="upcoming workshop">
+                <div class="event-image">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #D4A045, #B07547); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-dragon" style="font-size: 3rem; color: rgba(255,255,255,0.9);"></i>
+                    </div>
+                    <span class="event-badge upcoming">
+                        <i class="fas fa-clock"></i> Upcoming
+                    </span>
+                </div>
+                <div class="event-content">
+                    <div class="event-date">
+                        <i class="far fa-calendar"></i> May 25, 2024 • 2:00 PM
+                    </div>
+                    <h3 class="event-title">Dragon Anatomy Workshop</h3>
+                    <p class="event-description">
+                        Master the art of designing believable dragons with expert fantasy artist Elara Moonwhisper.
+                    </p>
+                    <div class="event-meta">
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i> Online • Zoom
+                        </div>
+                        <div class="event-attendees">
+                            <i class="fas fa-users"></i> 78/100
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <button class="event-btn primary" onclick="registerForEvent('dragon-workshop')">
+                            Register
+                        </button>
+                        <button class="event-btn secondary" onclick="viewEventDetails('dragon-workshop')">
+                            Details
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Événement 2 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="event-card" data-category="live competition">
+                <div class="event-image">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #B8A5F3, #955494); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-trophy" style="font-size: 3rem; color: rgba(255,255,255,0.9);"></i>
+                    </div>
+                    <span class="event-badge live">
+                        <i class="fas fa-broadcast-tower"></i> Live Now
+                    </span>
+                </div>
+                <div class="event-content">
+                    <div class="event-date">
+                        <i class="far fa-calendar"></i> Live • Ends May 20
+                    </div>
+                    <h3 class="event-title">Enchanted Forest Art Contest</h3>
+                    <p class="event-description">
+                        48-hour art competition with $1000 prize pool. Theme: Mystical Forest Creatures.
+                    </p>
+                    <div class="event-meta">
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i> Online Platform
+                        </div>
+                        <div class="event-attendees">
+                            <i class="fas fa-users"></i> 142 entries
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <button class="event-btn primary" onclick="joinCompetition('forest-contest')">
+                            Join Now
+                        </button>
+                        <button class="event-btn secondary" onclick="viewEventDetails('forest-contest')">
+                            View Entries
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Événement 3 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="event-card" data-category="upcoming meetup">
+                <div class="event-image">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #5CDB95, #379683); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-users" style="font-size: 3rem; color: rgba(255,255,255,0.9);"></i>
+                    </div>
+                    <span class="event-badge upcoming">
+                        <i class="fas fa-clock"></i> Upcoming
+                    </span>
+                </div>
+                <div class="event-content">
+                    <div class="event-date">
+                        <i class="far fa-calendar"></i> June 1, 2024 • 6:30 PM
+                    </div>
+                    <h3 class="event-title">Fantasy Artists Meetup</h3>
+                    <p class="event-description">
+                        Monthly gathering for fantasy artists to network, share work, and collaborate.
+                    </p>
+                    <div class="event-meta">
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i> Mage's Tavern • NYC
+                        </div>
+                        <div class="event-attendees">
+                            <i class="fas fa-users"></i> 45 attending
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <button class="event-btn primary" onclick="registerForEvent('meetup-june')">
+                            RSVP
+                        </button>
+                        <button class="event-btn secondary" onclick="viewEventDetails('meetup-june')">
+                            Info
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Événement 4 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="event-card" data-category="past workshop">
+                <div class="event-image">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #05386B, #3498db); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-water" style="font-size: 3rem; color: rgba(255,255,255,0.9);"></i>
+                    </div>
+                    <span class="event-badge past">
+                        <i class="fas fa-history"></i> Past Event
+                    </span>
+                </div>
+                <div class="event-content">
+                    <div class="event-date">
+                        <i class="far fa-calendar"></i> April 15, 2024
+                    </div>
+                    <h3 class="event-title">Water & Ocean Magic Workshop</h3>
+                    <p class="event-description">
+                        Learn techniques for painting magical water effects and oceanic fantasy scenes.
+                    </p>
+                    <div class="event-meta">
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i> Online • Recorded
+                        </div>
+                        <div class="event-attendees">
+                            <i class="fas fa-users"></i> 120 attended
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <button class="event-btn primary" onclick="watchRecording('water-workshop')">
+                            Watch Recording
+                        </button>
+                        <button class="event-btn secondary" onclick="viewEventDetails('water-workshop')">
+                            Materials
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Événement 5 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="event-card" data-category="upcoming workshop">
+                <div class="event-image">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #C79488, #B07547); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-scroll" style="font-size: 3rem; color: rgba(255,255,255,0.9);"></i>
+                    </div>
+                    <span class="event-badge upcoming">
+                        <i class="fas fa-clock"></i> Upcoming
+                    </span>
+                </div>
+                <div class="event-content">
+                    <div class="event-date">
+                        <i class="far fa-calendar"></i> July 10, 2024 • 3:00 PM
+                    </div>
+                    <h3 class="event-title">Digital Painting for Fantasy</h3>
+                    <p class="event-description">
+                        Beginner-friendly workshop on digital painting techniques for fantasy art.
+                    </p>
+                    <div class="event-meta">
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i> Online • Live Stream
+                        </div>
+                        <div class="event-attendees">
+                            <i class="fas fa-users"></i> 92/150
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <button class="event-btn primary" onclick="registerForEvent('digital-painting')">
+                            Register Free
+                        </button>
+                        <button class="event-btn secondary" onclick="viewEventDetails('digital-painting')">
+                            Syllabus
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Événement 6 -->
+        <div class="col-lg-4 col-md-6">
+            <div class="event-card" data-category="upcoming competition">
+                <div class="event-image">
+                    <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #955494, #B8A5F3); display: flex; align-items: center; justify-content: center;">
+                        <i class="fas fa-gem" style="font-size: 3rem; color: rgba(255,255,255,0.9);"></i>
+                    </div>
+                    <span class="event-badge upcoming">
+                        <i class="fas fa-clock"></i> Upcoming
+                    </span>
+                </div>
+                <div class="event-content">
+                    <div class="event-date">
+                        <i class="far fa-calendar"></i> August 5-7, 2024
+                    </div>
+                    <h3 class="event-title">Crystal Kingdom Character Design</h3>
+                    <p class="event-description">
+                        Design characters for the Crystal Kingdom universe. $500 prize for winner.
+                    </p>
+                    <div class="event-meta">
+                        <div class="event-location">
+                            <i class="fas fa-map-marker-alt"></i> Online Competition
+                        </div>
+                        <div class="event-attendees">
+                            <i class="fas fa-users"></i> 0/200
+                        </div>
+                    </div>
+                    <div class="event-actions">
+                        <button class="event-btn primary" onclick="registerForEvent('crystal-competition')">
+                            Coming Soon
+                        </button>
+                        <button class="event-btn secondary" onclick="viewEventDetails('crystal-competition')">
+                            Preview
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Calendrier -->
+    <div class="calendar-section">
+        <div class="calendar-header">
+            <h3 class="calendar-title">
+                <i class="fas fa-calendar-alt"></i> Events Calendar
+            </h3>
+            <div class="calendar-nav">
+                <button class="calendar-nav-btn" onclick="prevMonth()">
+                    <i class="fas fa-chevron-left"></i>
+                </button>
+                <button class="calendar-nav-btn" onclick="nextMonth()">
+                    <i class="fas fa-chevron-right"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="calendar-grid">
+            <!-- Jours de la semaine -->
+            <div class="calendar-day">Sun</div>
+            <div class="calendar-day">Mon</div>
+            <div class="calendar-day">Tue</div>
+            <div class="calendar-day">Wed</div>
+            <div class="calendar-day">Thu</div>
+            <div class="calendar-day">Fri</div>
+            <div class="calendar-day">Sat</div>
+            
+            <!-- Dates (exemple) -->
+            {% for day in 1..31 %}
+            <div class="calendar-date {{ day == 15 ? 'today' : '' }} {{ day in [5, 12, 20, 25] ? 'has-event' : '' }}" onclick="viewDayEvents({{ day }})">
+                {{ day }}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Pagination -->
+    <div class="events-pagination">
+        <button class="page-btn disabled">
+            <i class="fas fa-chevron-left"></i>
+        </button>
+        <button class="page-btn active">1</button>
+        <button class="page-btn" onclick="changePage(2)">2</button>
+        <button class="page-btn" onclick="changePage(3)">3</button>
+        <button class="page-btn">
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    </div>
+</div>
+
+<script>
+    // Variables globales
+    let currentFilter = 'all';
+    let currentPage = 1;
+    const eventsPerPage = 6;
+    
+    // Filtrer les événements
+    function filterEvents(filterType) {
+        currentFilter = filterType;
+        
+        // Mettre à jour les boutons de filtre
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.classList.remove('active');
+        });
+        event.target.classList.add('active');
+        
+        // Filtrer les cartes
+        const eventCards = document.querySelectorAll('.event-card');
+        eventCards.forEach(card => {
+            const category = card.getAttribute('data-category');
+            
+            if (filterType === 'all' || category.includes(filterType)) {
+                card.style.display = 'block';
+                setTimeout(() => {
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 100);
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 300);
+            }
+        });
+        
+        // Mettre à jour le titre
+        const titles = {
+            'all': 'All Magical Events',
+            'live': 'Live Events Happening Now',
+            'upcoming': 'Upcoming Events',
+            'past': 'Past Events Archive',
+            'workshop': 'Fantasy Workshops',
+            'competition': 'Art Competitions',
+            'meetup': 'Community Meetups'
+        };
+        
+        document.querySelector('h3 i.fa-calendar-week').parentElement.innerHTML = 
+            `<i class="fas fa-calendar-week"></i> ${titles[filterType] || 'Events'}`;
+    }
+    
+    // Rechercher des événements
+    function searchEvents() {
+        const searchTerm = document.getElementById('eventSearch').value.toLowerCase();
+        const eventCards = document.querySelectorAll('.event-card');
+        
+        eventCards.forEach(card => {
+            const title = card.querySelector('.event-title').textContent.toLowerCase();
+            const description = card.querySelector('.event-description').textContent.toLowerCase();
+            
+            if (title.includes(searchTerm) || description.includes(searchTerm)) {
+                card.style.display = 'block';
+                card.style.opacity = '1';
+                card.style.transform = 'translateY(0)';
+            } else {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.display = 'none';
+                }, 300);
+            }
+        });
+    }
+    
+    // S'inscrire à un événement
+    function registerForEvent(eventId) {
+        const eventNames = {
+            'gala': 'Grand Fantasy Art Gala 2024',
+            'dragon-workshop': 'Dragon Anatomy Workshop',
+            'meetup-june': 'Fantasy Artists Meetup',
+            'digital-painting': 'Digital Painting for Fantasy',
+            'crystal-competition': 'Crystal Kingdom Character Design'
+        };
+        
+        const modal = `
+            <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
+                <div style="background: rgba(42, 29, 10, 0.95); border-radius: 15px; width: 90%; max-width: 500px; border: 2px solid var(--primary-gold); position: relative;">
+                    <div style="padding: 30px;">
+                        <button onclick="closeModal()" style="position: absolute; top: 15px; right: 15px; background: rgba(26, 10, 42, 0.8); border: 1px solid rgba(212, 160, 69, 0.4); color: var(--primary-gold); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        
+                        <div style="text-align: center; margin-bottom: 25px;">
+                            <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: rgba(212, 160, 69, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-ticket-alt" style="font-size: 2.5rem; color: var(--primary-gold);"></i>
+                            </div>
+                            <h3 style="color: var(--primary-gold); margin-bottom: 10px;">Register for Event</h3>
+                            <p style="color: var(--accent-light); opacity: 0.9;">
+                                ${eventNames[eventId] || 'This Event'}
+                            </p>
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <label style="color: var(--accent-light); display: block; margin-bottom: 8px; font-size: 0.9rem;">Full Name</label>
+                            <input type="text" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(212, 160, 69, 0.3); border-radius: 8px; color: var(--accent-light);" placeholder="Enter your name">
+                        </div>
+                        
+                        <div style="margin-bottom: 20px;">
+                            <label style="color: var(--accent-light); display: block; margin-bottom: 8px; font-size: 0.9rem;">Email Address</label>
+                            <input type="email" style="width: 100%; padding: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(212, 160, 69, 0.3); border-radius: 8px; color: var(--accent-light);" placeholder="your@email.com">
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <label style="color: var(--accent-light); display: block; margin-bottom: 8px; font-size: 0.9rem;">Ticket Type</label>
+                            <select style="width: 100%; padding: 12px; background: rgba(255,255,255,0.1); border: 1px solid rgba(212, 160, 69, 0.3); border-radius: 8px; color: var(--accent-light);">
+                                <option value="standard">Standard Ticket - $25</option>
+                                <option value="vip">VIP Ticket - $49</option>
+                                <option value="student">Student Ticket - $15</option>
+                            </select>
+                        </div>
+                        
+                        <button class="upload-btn" onclick="confirmRegistration('${eventId}')" style="width: 100%; padding: 14px !important; font-size: 1.1rem;">
+                            <i class="fas fa-check-circle"></i> Complete Registration
+                        </button>
+                        
+                        <p style="color: var(--accent-light); opacity: 0.7; text-align: center; margin-top: 15px; font-size: 0.9rem;">
+                            You'll receive a confirmation email with event details
+                        </p>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modal);
+    }
+    
+    // Confirmer l'inscription
+    function confirmRegistration(eventId) {
+        closeModal();
+        showToast('🎟️ Registration successful! Check your email for details.');
+    }
+    
+    // Rejoindre une compétition
+    function joinCompetition(competitionId) {
+        const modal = `
+            <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
+                <div style="background: rgba(42, 29, 10, 0.95); border-radius: 15px; width: 90%; max-width: 500px; border: 2px solid var(--primary-purple); position: relative;">
+                    <div style="padding: 30px;">
+                        <button onclick="closeModal()" style="position: absolute; top: 15px; right: 15px; background: rgba(26, 10, 42, 0.8); border: 1px solid rgba(184, 165, 243, 0.4); color: var(--primary-purple); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        
+                        <div style="text-align: center; margin-bottom: 25px;">
+                            <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: rgba(184, 165, 243, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-trophy" style="font-size: 2.5rem; color: var(--primary-purple);"></i>
+                            </div>
+                            <h3 style="color: var(--primary-purple); margin-bottom: 10px;">Join Competition</h3>
+                            <p style="color: var(--accent-light); opacity: 0.9;">
+                                Enchanted Forest Art Contest
+                            </p>
+                        </div>
+                        
+                        <div style="background: rgba(184, 165, 243, 0.1); border-radius: 10px; padding: 20px; margin-bottom: 25px;">
+                            <h4 style="color: var(--accent-light); margin-bottom: 10px;">Competition Rules</h4>
+                            <ul style="color: var(--accent-light); opacity: 0.9; padding-left: 20px; margin: 0;">
+                                <li>Theme: Mystical Forest Creatures</li>
+                                <li>48-hour time limit</li>
+                                <li>Original artwork only</li>
+                                <li>Digital or traditional media allowed</li>
+                                <li>Submit before May 20, 11:59 PM UTC</li>
+                            </ul>
+                        </div>
+                        
+                        <button class="upload-btn" onclick="enterCompetition()" style="width: 100%; padding: 14px !important; font-size: 1.1rem; background: linear-gradient(45deg, rgba(184, 165, 243, 0.9), rgba(149, 84, 148, 0.9)) !important;">
+                            <i class="fas fa-flag-checkered"></i> Enter Competition
+                        </button>
+                        
+                        <p style="color: var(--accent-light); opacity: 0.7; text-align: center; margin-top: 15px; font-size: 0.9rem;">
+                            Prize pool: $1000 • Judging by community vote
+                        </p>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modal);
+    }
+    
+    // Entrer dans une compétition
+    function enterCompetition() {
+        closeModal();
+        showToast('🏆 Competition entry submitted! Good luck!');
+    }
+    
+    // Regarder un enregistrement
+    function watchRecording(workshopId) {
+        const modal = `
+            <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px;">
+                <div style="background: rgba(42, 29, 10, 0.95); border-radius: 15px; width: 90%; max-width: 800px; border: 2px solid var(--fantasy-green); position: relative;">
+                    <div style="padding: 30px;">
+                        <button onclick="closeModal()" style="position: absolute; top: 15px; right: 15px; background: rgba(26, 10, 42, 0.8); border: 1px solid rgba(92, 219, 149, 0.4); color: var(--fantasy-green); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                            <i class="fas fa-times"></i>
+                        </button>
+                        
+                        <div style="text-align: center; margin-bottom: 25px;">
+                            <div style="width: 80px; height: 80px; margin: 0 auto 20px; background: rgba(92, 219, 149, 0.2); border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                                <i class="fas fa-play-circle" style="font-size: 2.5rem; color: var(--fantasy-green);"></i>
+                            </div>
+                            <h3 style="color: var(--fantasy-green); margin-bottom: 10px;">Workshop Recording</h3>
+                            <p style="color: var(--accent-light); opacity: 0.9;">
+                                Water & Ocean Magic Workshop
+                            </p>
+                        </div>
+                        
+                        <!-- Video Player Placeholder -->
+                        <div style="background: rgba(0,0,0,0.3); border-radius: 10px; height: 300px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; border: 1px solid rgba(92, 219, 149, 0.2);">
+                            <div style="text-align: center;">
+                                <i class="fas fa-play-circle" style="font-size: 4rem; color: var(--fantasy-green); margin-bottom: 15px;"></i>
+                                <p style="color: var(--accent-light);">Video player would appear here</p>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button class="upload-btn" onclick="downloadMaterials()" style="flex: 1; padding: 12px !important; background: linear-gradient(45deg, rgba(92, 219, 149, 0.9), rgba(55, 150, 131, 0.9)) !important;">
+                                <i class="fas fa-download"></i> Download Materials
+                            </button>
+                            <button class="upload-btn" onclick="closeModal()" style="flex: 1; padding: 12px !important;">
+                                <i class="fas fa-times"></i> Close
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modal);
+    }
+    
+    // Télécharger les matériaux
+    function downloadMaterials() {
+        showToast('📚 Workshop materials downloaded!');
+    }
+    
+    // Voir les détails d'un événement
+    function viewEventDetails(eventId) {
+        const eventDetails = {
+            'gala': {
+                title: 'Grand Fantasy Art Gala 2024',
+                type: 'featured',
+                description: 'An annual celebration of fantasy artistry where the realm\'s finest creators gather to showcase their most magical works. Join us for a night of enchantment, awards, and mystical networking.',
+                date: 'June 15, 2024 • 7:00 PM - 11:00 PM',
+                location: 'Crystal Palace • The Enchanted Forest (Virtual option available)',
+                price: 'From $49 • VIP packages available',
+                attendees: '245 confirmed • Limited to 300 attendees'
+            },
+            'dragon-workshop': {
+                title: 'Dragon Anatomy Workshop',
+                type: 'workshop',
+                description: 'Master the art of designing believable dragons with expert fantasy artist Elara Moonwhisper. Learn anatomical principles, scale patterns, and how to give your dragons unique personalities.',
+                date: 'May 25, 2024 • 2:00 PM - 5:00 PM EST',
+                location: 'Online via Zoom (Link sent after registration)',
+                price: '$35 • Early bird: $25 (until May 15)',
+                attendees: '78/100 spots filled'
+            },
+            'forest-contest': {
+                title: 'Enchanted Forest Art Contest',
+                type: 'competition',
+                description: '48-hour art competition with $1000 prize pool. Theme: Mystical Forest Creatures. All skill levels welcome. Judging by community vote and expert panel.',
+                date: 'Live now • Ends May 20, 11:59 PM UTC',
+                location: 'Online competition platform',
+                price: 'Free to enter',
+                attendees: '142 entries so far'
+            }
+        };
+        
+        const detail = eventDetails[eventId] || eventDetails['gala'];
+        
+        const modal = `
+            <div style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); display: flex; align-items: center; justify-content: center; z-index: 9999; padding: 20px; overflow-y: auto;">
+                <div style="background: rgba(42, 29, 10, 0.95); border-radius: 15px; width: 90%; max-width: 800px; border: 2px solid var(--primary-gold); position: relative;">
+                    <button onclick="closeModal()" style="position: absolute; top: 15px; right: 15px; background: rgba(26, 10, 42, 0.8); border: 1px solid rgba(212, 160, 69, 0.4); color: var(--primary-gold); width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer;">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    
+                    <div style="padding: 30px;">
+                        <div style="text-align: center; margin-bottom: 30px;">
+                            <h2 style="color: var(--primary-gold); margin-bottom: 15px; font-family: 'Cinzel', serif;">${detail.title}</h2>
+                            <span style="display: inline-block; background: ${detail.type === 'featured' ? 'linear-gradient(45deg, var(--primary-gold), var(--accent-purple))' : detail.type === 'workshop' ? 'rgba(212, 160, 69, 0.2)' : 'rgba(184, 165, 243, 0.2)'}; color: ${detail.type === 'featured' ? 'var(--accent-light)' : detail.type === 'workshop' ? 'var(--primary-gold)' : 'var(--primary-purple)'}; padding: 5px 15px; border-radius: 20px; font-size: 0.9rem; border: 1px solid ${detail.type === 'featured' ? 'var(--primary-gold)' : detail.type === 'workshop' ? 'var(--primary-gold)' : 'var(--primary-purple)'};">
+                                ${detail.type === 'featured' ? '🌟 Featured Event' : detail.type === 'workshop' ? '🎨 Workshop' : '🏆 Competition'}
+                            </span>
+                        </div>
+                        
+                        <div style="margin-bottom: 25px;">
+                            <p style="color: var(--accent-light); line-height: 1.6; font-size: 1.1rem;">
+                                ${detail.description}
+                            </p>
+                        </div>
+                        
+                        <div style="background: rgba(42, 29, 10, 0.5); border-radius: 10px; padding: 20px; margin-bottom: 25px;">
+                            <h4 style="color: var(--primary-gold); margin-bottom: 15px; font-family: 'Cinzel', serif;">
+                                <i class="fas fa-info-circle"></i> Event Details
+                            </h4>
+                            
+                            <div style="display: grid; grid-template-columns: 1fr; gap: 15px;">
+                                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                    <i class="fas fa-calendar-star" style="color: var(--primary-gold); margin-top: 3px;"></i>
+                                    <div>
+                                        <div style="color: var(--accent-light); font-weight: 600; font-size: 0.9rem;">Date & Time</div>
+                                        <div style="color: var(--accent-light); opacity: 0.9;">${detail.date}</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                    <i class="fas fa-map-marker-alt" style="color: var(--primary-pink); margin-top: 3px;"></i>
+                                    <div>
+                                        <div style="color: var(--accent-light); font-weight: 600; font-size: 0.9rem;">Location</div>
+                                        <div style="color: var(--accent-light); opacity: 0.9;">${detail.location}</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                    <i class="fas fa-ticket-alt" style="color: var(--fantasy-green); margin-top: 3px;"></i>
+                                    <div>
+                                        <div style="color: var(--accent-light); font-weight: 600; font-size: 0.9rem;">Price</div>
+                                        <div style="color: var(--accent-light); opacity: 0.9;">${detail.price}</div>
+                                    </div>
+                                </div>
+                                
+                                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                                    <i class="fas fa-users" style="color: var(--primary-purple); margin-top: 3px;"></i>
+                                    <div>
+                                        <div style="color: var(--accent-light); font-weight: 600; font-size: 0.9rem;">Attendees</div>
+                                        <div style="color: var(--accent-light); opacity: 0.9;">${detail.attendees}</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div style="display: flex; gap: 10px;">
+                            <button class="upload-btn" onclick="registerForEvent('${eventId}')" style="flex: 2; padding: 14px !important; font-size: 1.1rem;">
+                                <i class="fas fa-ticket-alt"></i> Register Now
+                            </button>
+                            <button class="upload-btn" onclick="shareEvent('${eventId}')" style="flex: 1; padding: 14px !important; background: linear-gradient(45deg, rgba(184, 165, 243, 0.9), rgba(149, 84, 148, 0.9)) !important;">
+                                <i class="fas fa-share-alt"></i> Share
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+        
+        document.body.insertAdjacentHTML('beforeend', modal);
+    }
+    
+    // Partager un événement
+    function shareEvent(eventId) {
+        const eventUrl = window.location.href + '/event/' + eventId;
+        
+        if (navigator.share) {
+            navigator.share({
+                title: 'Check out this fantasy event!',
+                text: 'Join this magical gathering of fantasy artists',
+                url: eventUrl,
+            });
+        } else {
+            navigator.clipboard.writeText(eventUrl);
+            showToast('🔗 Event link copied to clipboard!');
+        }
+    }
+    
+    // Navigation du calendrier
+    function prevMonth() {
+        showToast('📅 Loading previous month...');
+    }
+    
+    function nextMonth() {
+        showToast('📅 Loading next month...');
+    }
+    
+    // Voir les événements d'un jour
+    function viewDayEvents(day) {
+        showToast(`📅 Viewing events for day ${day}`);
+    }
+    
+    // Changer de page
+    function changePage(page) {
+        currentPage = page;
+        
+        // Mettre à jour la pagination
+        document.querySelectorAll('.page-btn').forEach((btn, index) => {
+            btn.classList.remove('active');
+            if (index === page) {
+                btn.classList.add('active');
+            }
+        });
+        
+        showToast(`📄 Loading page ${page}...`);
+    }
+    
+    // Fermer la modale
+    function closeModal() {
+        const modal = document.querySelector('div[style*="position: fixed; top: 0; left: 0"]');
+        if (modal) modal.remove();
+    }
+    
+    // Afficher un toast
+    function showToast(message) {
+        const toast = document.createElement('div');
+        toast.style.cssText = `
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            background: rgba(42, 29, 10, 0.95);
+            color: var(--primary-gold);
+            padding: 12px 24px;
+            border-radius: 25px;
+            z-index: 1000;
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(212, 160, 69, 0.3);
+            white-space: nowrap;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        `;
+        toast.innerHTML = `<i class="fas fa-sparkles"></i> ${message}`;
+        document.body.appendChild(toast);
+        
+        setTimeout(() => {
+            toast.style.transform = 'translateX(-50%) translateY(0)';
+        }, 10);
+        
+        setTimeout(() => {
+            toast.style.transform = 'translateX(-50%) translateY(100px)';
+            setTimeout(() => {
+                document.body.removeChild(toast);
+            }, 300);
+        }, 3000);
+    }
+    
+    // Initialisation
+    document.addEventListener('DOMContentLoaded', function() {
+        // Ajouter des effets de hover aux cartes
+        const eventCards = document.querySelectorAll('.event-card');
+        eventCards.forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-5px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+        
+        // Ajouter des clics aux dates du calendrier
+        const calendarDates = document.querySelectorAll('.calendar-date');
+        calendarDates.forEach(date => {
+            date.addEventListener('click', function() {
+                calendarDates.forEach(d => d.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+    });
+</script>
+{% endblock %}

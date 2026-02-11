@@ -1,0 +1,158 @@
+{# templates/product/cart.html.twig #}
+{% extends 'base.html.twig' %}
+
+{% block title %}Shopping Cart - MyFantasy Marketplace{% endblock %}
+
+{% block body %}
+<div class="cart-page-container">
+    <div class="container">
+        <h1 class="fairy-title text-center mb-4">Your Magical Cart</h1>
+        
+        {% if cart.items|length > 0 %}
+        <div class="row">
+            <!-- Cart Items -->
+            <div class="col-lg-8 col-md-12">
+                <div class="cart-items fairy-card mb-4">
+                    <h3 class="mb-4"><i class="fas fa-shopping-cart"></i> Items ({{ cart.items|length }})</h3>
+                    
+                    {% for item in cart.items %}
+                    <div class="cart-item mb-3 pb-3 {% if not loop.last %}border-bottom{% endif %}">
+                        <div class="row align-items-center">
+                            <div class="col-md-2 col-sm-3">
+                                <img src="{{ item.image }}" alt="{{ item.title }}" class="img-fluid rounded">
+                            </div>
+                            <div class="col-md-5 col-sm-4">
+                                <h5 class="mb-1">{{ item.title }}</h5>
+                                <p class="text-muted mb-0">by {{ item.artist }}</p>
+                            </div>
+                            <div class="col-md-3 col-sm-3">
+                                <div class="input-group">
+                                    <button class="btn btn-outline-secondary" type="button">-</button>
+                                    <input type="text" class="form-control text-center" value="{{ item.quantity }}">
+                                    <button class="btn btn-outline-secondary" type="button">+</button>
+                                </div>
+                            </div>
+                            <div class="col-md-2 col-sm-2 text-end">
+                                <strong>${{ item.price|number_format(2) }} CAD</strong>
+                                <button class="btn btn-link text-danger btn-sm mt-1">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            
+            <!-- Order Summary -->
+            <div class="col-lg-4 col-md-12">
+                <div class="order-summary fairy-card">
+                    <h3 class="mb-4"><i class="fas fa-receipt"></i> Order Summary</h3>
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Subtotal</span>
+                            <span>${{ cart.subtotal|number_format(2) }} CAD</span>
+                        </div>
+                        <div class="d-flex justify-content-between mb-2">
+                            <span>Shipping</span>
+                            <span class="text-success">FREE</span>
+                        </div>
+                        <hr>
+                        <div class="d-flex justify-content-between fw-bold">
+                            <span>Total</span>
+                            <span>${{ cart.total|number_format(2) }} CAD</span>
+                        </div>
+                    </div>
+                    
+                    <!-- CORRECTION ICI : Utilisez path('checkout') au lieu du chemin absolu -->
+                    <a href="{{ path('checkout') }}" class="primary-btn w-100 mb-3 d-block text-center text-decoration-none">
+                        <i class="fas fa-lock"></i> Proceed to Checkout
+                    </a>
+                    
+                    <a href="{{ path('product') }}" class="secondary-btn w-100 d-block text-center text-decoration-none">
+                        <i class="fas fa-arrow-left"></i> Continue Shopping
+                    </a>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-shopping-cart fa-4x mb-3" style="color: var(--primary-gold);"></i>
+            <h3>Your cart is empty</h3>
+            <p class="mb-4">Add some magical artworks to your cart!</p>
+            <a href="{{ path('product') }}" class="primary-btn">
+                <i class="fas fa-store"></i> Browse Marketplace
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+    .cart-page-container {
+        padding: 30px 0;
+    }
+    
+    .cart-items, .order-summary {
+        padding: 25px;
+        background: rgba(42, 29, 10, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 12px;
+        border: 1px solid rgba(184, 165, 243, 0.2);
+    }
+    
+    .cart-item img {
+        width: 80px;
+        height: 80px;
+        object-fit: cover;
+    }
+    
+    .cart-item h5 {
+        color: var(--primary-gold);
+        font-family: 'Cinzel', serif;
+    }
+    
+    .order-summary hr {
+        border-color: rgba(212, 160, 69, 0.3);
+    }
+    
+    .primary-btn, .secondary-btn {
+        display: block;
+        width: 100%;
+        padding: 12px;
+        text-align: center;
+        text-decoration: none;
+        border-radius: 8px;
+        font-family: 'Cinzel', serif;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .primary-btn {
+        background: var(--primary-gold);
+        color: var(--accent-dark);
+    }
+    
+    .primary-btn:hover {
+        background: var(--accent-light);
+        transform: translateY(-2px);
+        color: var(--accent-dark);
+    }
+    
+    .secondary-btn {
+        background: rgba(184, 165, 243, 0.1);
+        color: var(--accent-light);
+        border: 1px solid rgba(184, 165, 243, 0.3);
+    }
+    
+    .secondary-btn:hover {
+        background: rgba(184, 165, 243, 0.2);
+        border-color: var(--primary-purple);
+        transform: translateY(-2px);
+        color: var(--accent-light);
+    }
+</style>
+{% endblock %}
